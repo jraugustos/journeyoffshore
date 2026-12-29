@@ -1563,19 +1563,16 @@ body {
   background: #f0f0f2;
   color: #555;
 }
-.oj-asis-list dl,
-.oj-action-meta {
+.oj-asis-list dl {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
   gap: 7px 16px;
   font-size: 12px;
 }
-.oj-asis-list dt,
-.oj-action-meta dt {
+.oj-asis-list dt {
   color: #777;
 }
-.oj-asis-list dd,
-.oj-action-meta dd {
+.oj-asis-list dd {
   margin: 0;
   white-space: pre-wrap;
 }
@@ -1591,18 +1588,6 @@ body {
 }
 .csd-column {
   min-width: 0;
-}
-.action-content {
-  min-width: 0;
-}
-.action-content p {
-  white-space: pre-wrap;
-}
-.action-top {
-  align-items: flex-start;
-}
-.action-content > .oj-row-actions {
-  margin-top: 18px;
 }
 .todo-table {
   min-width: 800px;
@@ -1624,8 +1609,7 @@ body {
   .oj-asis-list > li > div:last-child {
     grid-column: 2;
   }
-  .oj-asis-list dl,
-  .oj-action-meta {
+  .oj-asis-list dl {
     grid-template-columns: 1fr;
   }
   .oj-dialog > footer {

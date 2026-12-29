@@ -88,11 +88,8 @@ const DEFINITIONS: Record<
   scope: {
     title: 'Oferta e recorte',
     fields: [
-      ['problem', 'Problema (o que queremos resolver)', 'textarea'],
       ['offerDefinition', 'Oferta', 'textarea'],
-      ['within', 'Recorte', 'textarea'],
       ['outside', 'Fora do recorte', 'textarea'],
-      ['value', 'Resultado esperado', 'textarea'],
     ],
   },
   offers: {
@@ -163,25 +160,6 @@ const DEFINITIONS: Record<
       ['horizon', 'Marco', 'select', ['A definir', ...RELEASES]],
       ['linkedQuestion', 'Dúvida relacionada'],
       ['reference', 'Referência'],
-    ],
-  },
-  actionPlan: {
-    title: 'Ação do plano',
-    fields: [
-      ['title', 'Ação ou entrega'],
-      ['detail', 'O que será feito', 'textarea'],
-      ['acceptance', 'Critério de conclusão', 'textarea'],
-      ['owner', 'Responsável'],
-      ['deadline', 'Prazo', 'date'],
-      [
-        'status',
-        'Status',
-        'select',
-        ['Não iniciada', 'Em andamento', 'Aguardando definição', 'Concluída', 'Cancelada'],
-      ],
-      ['priority', 'Prioridade', 'select', ['Alta', 'Média', 'Baixa']],
-      ['horizon', 'Marco', 'select', ['A definir', ...RELEASES]],
-      ['source', 'Origem'],
     ],
   },
 };

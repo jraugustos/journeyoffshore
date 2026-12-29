@@ -63,7 +63,6 @@ const BLOCKS = [
   ['scope', 'Oferta e recorte', 0],
   ['asis', 'AS-IS', 1],
   ['csd', 'CSD e decisões', 4],
-  ['actions', 'Plano de ação', 5],
 ] as const;
 const SAVE_LABELS: Record<string, string> = {
   loading: 'Abrindo projeto…',
@@ -206,20 +205,13 @@ export default function Workspace() {
       title:
         type === 'offers'
           ? 'Novo produto ou serviço'
-          : type === 'actionPlan'
-            ? 'Nova ação'
-            : type === 'decisions'
-              ? 'Nova decisão'
-              : type === 'asis'
-                ? undefined
-                : 'Novo registro',
+          : type === 'decisions'
+            ? 'Nova decisão'
+            : type === 'asis'
+              ? undefined
+              : 'Novo registro',
       ...(type === 'asis' ? { step: 'Nova etapa atual', where: '', who: '' } : {}),
-      status:
-        type === 'actionPlan'
-          ? 'Não iniciada'
-          : type === 'decisions' || type === 'offers'
-            ? 'Em discussão'
-            : 'Aberta',
+      status: type === 'decisions' || type === 'offers' ? 'Em discussão' : 'Aberta',
       horizon: 'A definir',
       priority: 'Média',
       ...(type === 'csd' ? { type: 'Dúvida' } : {}),
@@ -464,22 +456,6 @@ export default function Workspace() {
               <Pencil size={14} />
               Editar
             </button>
-            {type === 'csd' && (
-              <button
-                className="btn tiny"
-                onClick={() =>
-                  addRecord('actionPlan', {
-                    title: item.action || 'Resolver: ' + item.title,
-                    detail: item.detail,
-                    owner: item.owner,
-                    deadline: item.deadline,
-                    source: 'CSD: ' + item.title,
-                  })
-                }
-              >
-                Criar ação
-              </button>
-            )}
             <button
               className="oj-icon"
               aria-label={'Excluir ' + (item.title || item.step)}
@@ -814,11 +790,8 @@ export default function Workspace() {
             </div>
             <dl className="oj-scope">
               {[
-                ['problem', 'Problema (o que queremos resolver)'],
                 ['offerDefinition', 'Oferta'],
-                ['within', 'Recorte'],
                 ['outside', 'Fora do recorte'],
-                ['value', 'Resultado esperado'],
               ].map(([key, label]) => (
                 <div key={key}>
                   <dt>{label}</dt>
@@ -1020,7 +993,7 @@ export default function Workspace() {
         </div>
         <p className="oj-context">
           Sete dimensões e o objetivo do processo: oito verificações por etapa. A validação dos
-          cinco blocos é uma decisão manual.
+          quatro blocos é uma decisão manual.
         </p>
         <div className="bp-table-scroll">
           <table className="bp-track-table">
@@ -1033,7 +1006,6 @@ export default function Workspace() {
                   'Blueprint padrão',
                   'Casos específicos',
                   'Blocos validados',
-                  'Ações concluídas',
                 ].map((title) => (
                   <th key={title}>{title}</th>
                 ))}
@@ -1066,18 +1038,10 @@ export default function Workspace() {
                       {
                         [
                           front.blueprintProgress,
-                          ...[0, 1, 4, 5].map((index) => front.progress?.[index]),
+                          ...[0, 1, 4].map((index) => front.progress?.[index]),
                         ].filter((value) => value === 2).length
                       }
-                      /5
-                    </td>
-                    <td>
-                      {
-                        (front.actionPlan || []).filter(
-                          (item: RecordData) => item.status === 'Concluída',
-                        ).length
-                      }
-                      /{front.actionPlan?.length || 0}
+                      /4
                     </td>
                   </tr>
                 );
@@ -1341,7 +1305,6 @@ export default function Workspace() {
                 ['cases', 'Casos de uso'],
                 ['csd', 'CSD e pendências'],
                 ['decisions', 'Decisões'],
-                ['actions', 'Plano de ação'],
                 ['progress', 'Acompanhamento'],
                 ['features', 'Funcionalidades'],
               ].map(([kind, title]) => (
