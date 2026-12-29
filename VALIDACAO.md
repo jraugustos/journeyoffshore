@@ -145,3 +145,7 @@ A suíte `test:critique` cobre: guia sem alteração ou perda de dados; canal po
 As suítes de aplicação, estrutura e fidelidade já falhavam no código anterior a estes ajustes, por seletores desatualizados e pela rolagem suave que fecha o popup de campo. Somente os testes foram corrigidos nesses pontos.
 
 Não foram exercitados: dados de produção, Safari, Firefox e leitura completa por tecnologia assistiva.
+
+## Timeline única — 29/12/2026
+
+TypeScript, build de produção e 47 testes de regras passaram. Em Chromium no Linux, com uma base temporária por suíte e dados sintéticos, passaram: crítica (11 cenários), estudo (5), fidelidade (8), aplicação (18) e estrutura (8). As suítes conferem o novo nome, a ausência da Timeline Planejada e do seletor, a paleta, a expansão dos casos, o filtro por marco e o celular em 390 × 844. Não foram exercitados dados de produção, Safari ou Firefox.

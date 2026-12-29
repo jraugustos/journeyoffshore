@@ -8,7 +8,10 @@ const base = process.env.TEST_BASE_URL,
 if (!base || !password) throw Error('Use uma instância isolada.');
 (async () => {
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-study-qa-'));
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({
+    channel: process.env.OFFSHORE_BROWSER_CHANNEL || 'chrome',
+    headless: true,
+  });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage(),
     api = context.request,
@@ -110,9 +113,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       });
       await page.reload();
       await saved();
-      await nav('Launch Timeline');
-      assert.equal(await page.locator('[data-launch-id]').count(), 11);
-      await nav('Timeline Aprofundada');
+      await nav('Timeline');
       const row = page.locator('[data-study-case="qa-digital"]');
       await row.locator('summary').click();
       assert.equal(await row.locator('[data-study-phase="Release C"]').count(), 1);
@@ -125,8 +126,6 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await page.getByLabel('Marco desta etapa', { exact: true }).selectOption('Release D');
       await close();
       assert.equal(await row.locator('[data-study-phase="Release D"]').count(), 1);
-      await nav('Timeline Planejada');
-      assert.equal(await page.locator('[data-launch-id]').count(), 11);
     });
     await check(
       'Capacidade contém seus responsáveis e permite criar funcionalidade na etapa',
@@ -196,8 +195,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       },
     );
     await check('Conferência móvel e erros de execução', async () => {
-      await nav('Launch Timeline');
-      await nav('Timeline Aprofundada');
+      await nav('Timeline');
       await page.setViewportSize({ width: 390, height: 844 });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.screenshot({ path: path.join(output, 'timeline-mobile.png') });

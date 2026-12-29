@@ -244,8 +244,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await dialog.getByText('vincule a uma etapa para herdar o marco dela').waitFor();
       await close();
       await page.locator('.bp-catalog-row').filter({ hasText: 'TESTE 123' }).waitFor();
-      await nav('Launch Timeline');
-      await nav('Ver Timeline Aprofundada');
+      await nav('Timeline');
       const context = page.locator('.oj-roadmap-context').filter({ hasText: 'Checking Accounts' });
       await context.getByText('1 sem etapa vinculada').click();
       await shot('feature-without-step');
@@ -258,7 +257,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await dialog.locator('.oj-derived-release > button').first().click();
       await dialog.getByLabel('Marco desta etapa').selectOption('Release A');
       await close();
-      await page.getByLabel('Marco da timeline aprofundada').selectOption('Release A');
+      await page.getByLabel('Marco da timeline').selectOption('Release A');
       const row = context.locator('.lt-entry').first();
       await row.locator('summary').click();
       await row.getByRole('button', { name: /TESTE 123/ }).waitFor();
@@ -285,8 +284,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
         steps[1].release = 'Day-1';
         steps[2].release = 'Release A';
       });
-      await nav('Launch Timeline');
-      await nav('Timeline Aprofundada');
+      await nav('Timeline');
       const row = page
         .locator('.oj-roadmap-context')
         .filter({ hasText: 'Checking Accounts' })
@@ -333,18 +331,20 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       ]);
     });
 
-    await check('Catálogo tem uma única tela e o atalho da timeline continua', async () => {
+    await check('Catálogo tem uma única tela e a Timeline tem uma única visão', async () => {
       assert.equal(
         await page.locator('.sidebar').getByRole('button', { name: 'Funcionalidades' }).count(),
         0,
       );
-      await nav('Launch Timeline');
-      await page.locator('[data-launch-id]').first().locator('summary').first().click();
-      await page.getByRole('button', { name: 'Ver funcionalidades na matriz' }).first().click();
+      await nav('Timeline');
+      await page.getByRole('heading', { name: 'Timeline', exact: true }).waitFor();
       assert.equal(
-        await page.getByLabel('Marco original das funcionalidades').inputValue(),
-        'Day-1',
+        await page.getByText(/Launch Timeline|Timeline (Planejada|Aprofundada)/).count(),
+        0,
       );
+      assert.equal(await page.locator('[data-launch-id]').count(), 0);
+      assert.ok(await page.locator('[data-study-case]').count());
+      await registry('Funcionalidades');
       assert.ok(await page.locator('.bp-catalog-row').count());
     });
 

@@ -11,11 +11,10 @@ import { migrateFeatureReleases } from '@/lib/releases';
 import { applyChanges, equal, type Change } from '@/lib/changes';
 import seed from '@/data/seed.json';
 import matrix from '@/data/matrix.json';
-import launch from '@/data/launch.json';
 
 const WORKSPACE = 'offshore';
 type Tx = any;
-export const references = () => ({ matrix, launch });
+export const references = () => ({ matrix });
 export function initialData() {
   return migrateFeatureReleases(normalizeImported(seed, seed as unknown as WorkspaceData), matrix);
 }
