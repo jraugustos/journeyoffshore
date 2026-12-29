@@ -29,7 +29,7 @@ import { removeHierarchy } from '@/lib/hierarchy';
 import { insertMacro, insertFront, insertStep } from '@/lib/blueprintStructure';
 import { workspaceMatrix, createFeature, removeFeature } from '@/lib/features';
 import AccessForm from './AccessForm';
-import LaunchTimeline from './LaunchTimeline';
+import Timeline from './Timeline';
 import { Avatar, People, Country, RecordTag } from './Visuals';
 import { VISUAL_DEFAULTS } from '@/lib/presentation';
 import { caseProfileNames, selectableProfiles, uniqueProfileName } from '@/lib/profiles';
@@ -55,7 +55,7 @@ type Page = 'overview' | 'board' | 'tracker' | 'launch' | 'registry';
 const PAGE_LINKS = [
   { id: 'overview' as Page, label: 'Visão geral', icon: LayoutGrid },
   { id: 'tracker' as Page, label: 'Acompanhamento', icon: ChartNoAxesCombined },
-  { id: 'launch' as Page, label: 'Launch Timeline', icon: ArrowUpRight },
+  { id: 'launch' as Page, label: 'Timeline', icon: ArrowUpRight },
   { id: 'registry' as Page, label: 'Cadastros e responsáveis', icon: Users },
 ];
 const BLOCKS = [
@@ -63,7 +63,6 @@ const BLOCKS = [
   ['scope', 'Oferta e recorte', 0],
   ['asis', 'AS-IS', 1],
   ['csd', 'CSD e decisões', 4],
-  ['actions', 'Plano de ação', 5],
 ] as const;
 const SAVE_LABELS: Record<string, string> = {
   loading: 'Abrindo projeto…',
@@ -111,7 +110,7 @@ export default function Workspace() {
       </main>
     );
   const data = api.data,
-    { matrix: sourceMatrix, launch } = api.references;
+    { matrix: sourceMatrix } = api.references;
   const matrix = workspaceMatrix(data, sourceMatrix);
   const board =
     data.boards.find((item) => item.id === frontId) ||
@@ -206,20 +205,13 @@ export default function Workspace() {
       title:
         type === 'offers'
           ? 'Novo produto ou serviço'
-          : type === 'actionPlan'
-            ? 'Nova ação'
-            : type === 'decisions'
-              ? 'Nova decisão'
-              : type === 'asis'
-                ? undefined
-                : 'Novo registro',
+          : type === 'decisions'
+            ? 'Nova decisão'
+            : type === 'asis'
+              ? undefined
+              : 'Novo registro',
       ...(type === 'asis' ? { step: 'Nova etapa atual', where: '', who: '' } : {}),
-      status:
-        type === 'actionPlan'
-          ? 'Não iniciada'
-          : type === 'decisions' || type === 'offers'
-            ? 'Em discussão'
-            : 'Aberta',
+      status: type === 'decisions' || type === 'offers' ? 'Em discussão' : 'Aberta',
       horizon: 'A definir',
       priority: 'Média',
       ...(type === 'csd' ? { type: 'Dúvida' } : {}),
@@ -470,22 +462,6 @@ export default function Workspace() {
               <Pencil size={14} />
               Editar
             </button>
-            {type === 'csd' && (
-              <button
-                className="btn tiny"
-                onClick={() =>
-                  addRecord('actionPlan', {
-                    title: item.action || 'Resolver: ' + item.title,
-                    detail: item.detail,
-                    owner: item.owner,
-                    deadline: item.deadline,
-                    source: 'CSD: ' + item.title,
-                  })
-                }
-              >
-                Criar ação
-              </button>
-            )}
             <button
               className="oj-icon"
               aria-label={'Excluir ' + (item.title || item.step)}
@@ -820,11 +796,8 @@ export default function Workspace() {
             </div>
             <dl className="oj-scope">
               {[
-                ['problem', 'Problema (o que queremos resolver)'],
                 ['offerDefinition', 'Oferta'],
-                ['within', 'Recorte'],
                 ['outside', 'Fora do recorte'],
-                ['value', 'Resultado esperado'],
               ].map(([key, label]) => (
                 <div key={key}>
                   <dt>{label}</dt>
@@ -1026,7 +999,7 @@ export default function Workspace() {
         </div>
         <p className="oj-context">
           Seis dimensões e o objetivo do processo: sete verificações por etapa. A validação dos
-          cinco blocos é uma decisão manual.
+          quatro blocos é uma decisão manual.
         </p>
         <div className="bp-table-scroll">
           <table className="bp-track-table">
@@ -1039,7 +1012,6 @@ export default function Workspace() {
                   'Blueprint padrão',
                   'Casos específicos',
                   'Blocos validados',
-                  'Ações concluídas',
                 ].map((title) => (
                   <th key={title}>{title}</th>
                 ))}
@@ -1072,18 +1044,10 @@ export default function Workspace() {
                       {
                         [
                           front.blueprintProgress,
-                          ...[0, 1, 4, 5].map((index) => front.progress?.[index]),
+                          ...[0, 1, 4].map((index) => front.progress?.[index]),
                         ].filter((value) => value === 2).length
                       }
-                      /5
-                    </td>
-                    <td>
-                      {
-                        (front.actionPlan || []).filter(
-                          (item: RecordData) => item.status === 'Concluída',
-                        ).length
-                      }
-                      /{front.actionPlan?.length || 0}
+                      /4
                     </td>
                   </tr>
                 );
@@ -1095,19 +1059,12 @@ export default function Workspace() {
     );
   } else if (page === 'launch') {
     content = (
-      <LaunchTimeline
-        launch={launch}
-        matrix={sourceMatrix}
-        studyMatrix={matrix}
+      <Timeline
+        matrix={matrix}
         state={data}
         editStep={(boardId, caseId, id) => setEditor({ type: 'step', boardId, caseId, id })}
         editFeature={(id) => setEditor({ type: 'feature', id })}
         openFront={openFront}
-        openCatalog={(phase) => {
-          setFeatures({ ...EMPTY_FILTERS, origin: phase });
-          setRegistry('features');
-          navigate('registry');
-        }}
       />
     );
   } else if (page === 'registry') {
@@ -1354,7 +1311,6 @@ export default function Workspace() {
                 ['cases', 'Casos de uso'],
                 ['csd', 'CSD e pendências'],
                 ['decisions', 'Decisões'],
-                ['actions', 'Plano de ação'],
                 ['progress', 'Acompanhamento'],
                 ['features', 'Funcionalidades'],
               ].map(([kind, title]) => (
@@ -1539,7 +1495,7 @@ export default function Workspace() {
               ).length;
               if (
                 !confirm(
-                  `Excluir ${feature?.id} — ${feature?.funcionalidade}? A funcionalidade será removida do catálogo e de ${links} etapa(s) vinculada(s), em todos os casos de uso. O conteúdo será preservado no backup JSON; a referência histórica da Timeline Planejada permanece.`,
+                  `Excluir ${feature?.id} — ${feature?.funcionalidade}? A funcionalidade será removida do catálogo e de ${links} etapa(s) vinculada(s), em todos os casos de uso. O conteúdo será preservado no backup JSON.`,
                 )
               )
                 return;

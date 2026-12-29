@@ -250,6 +250,52 @@ const check = async (name, action) => {
       assert.ok(front.cases.some((item) => item.title === 'Caso persistente de entrada'));
       assert.ok(front.offers.some((item) => item.title === 'Oferta persistente'));
     });
+    await check('Oferta e recorte enxuto preserva os textos dos campos retirados', async () => {
+      const current = await state(),
+        data = structuredClone(current.data),
+        target = data.boards.find((item) => item.id === 'onboarding');
+      const kept = { problem: 'Problema antigo', within: 'Recorte antigo', value: 'Valor antigo' };
+      Object.assign(target.scope, kept);
+      target.actionPlan = [{ uid: 'acao-antiga', title: 'Ação antiga', status: 'Não iniciada' }];
+      const response = await api.post(base + '/api/import', {
+        headers,
+        data: { revision: current.revision, data },
+      });
+      assert.equal(response.status(), 200);
+      await page.reload();
+      await saved();
+      await page
+        .locator('.bp-nav-children')
+        .getByRole('button', { name: /Onboarding/ })
+        .click();
+      assert.deepEqual(await page.locator('.oj-board-tabs button').allTextContents(), [
+        'Blueprint',
+        'Oferta e recorte',
+        'AS-IS',
+        'CSD e decisões',
+      ]);
+      await page.getByRole('button', { name: 'Oferta e recorte', exact: true }).click();
+      assert.deepEqual(await page.locator('.oj-scope dt').allTextContents(), [
+        'Oferta',
+        'Fora do recorte',
+      ]);
+      await page.screenshot({ path: path.join(output, 'offer.png'), fullPage: true });
+      await page.getByRole('button', { name: 'Editar recorte', exact: true }).click();
+      const dialog = page.locator('dialog.oj-dialog');
+      assert.equal(await dialog.getByLabel('Problema (o que queremos resolver)').count(), 0);
+      await dialog.getByLabel('Oferta', { exact: true }).fill('Oferta revisada');
+      await saved();
+      await close();
+      const front = (await state()).data.boards.find((item) => item.id === 'onboarding');
+      assert.equal(front.scope.offerDefinition, 'Oferta revisada');
+      for (const key of Object.keys(kept)) assert.equal(front.scope[key], kept[key]);
+      assert.equal(front.actionPlan[0].title, 'Ação antiga');
+      await page.getByRole('button', { name: 'Acompanhamento', exact: true }).click();
+      assert.equal(await page.getByRole('columnheader', { name: 'Ações concluídas' }).count(), 0);
+      await page.screenshot({ path: path.join(output, 'tracker.png'), fullPage: true });
+      await page.reload();
+      await saved();
+    });
     await check('Falha de conexão mantém alteração pendente e reenvia ao reconectar', async () => {
       await page
         .getByRole('button', { name: /Editar macroprocesso Pós-venda/, exact: true })
@@ -395,7 +441,7 @@ const check = async (name, action) => {
       assert.ok(backup.macros.some((item) => item.id === macroId));
       assert.ok(backup.v13ArchivedDefaults.removedCases.length);
       assert.ok(!JSON.stringify(backup).includes('PROJECT_PASSWORD_HASH'));
-      for (const kind of ['cases', 'csd', 'actions', 'progress', 'features']) {
+      for (const kind of ['cases', 'csd', 'decisions', 'progress', 'features']) {
         const csv = await api.get(base + '/api/export?format=csv&kind=' + kind);
         assert.equal(csv.status(), 200);
         assert.match(csv.headers()['content-type'], /text\/csv/);

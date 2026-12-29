@@ -37,7 +37,7 @@ export const GUIDE_STEPS: { title: string; text: string; items?: string[][] }[] 
   },
   {
     title: 'Marque o lançamento e as funcionalidades',
-    text: 'O marco (Day-1 ou release) é definido na etapa. As funcionalidades vinculadas herdam esse marco e aparecem na Timeline Aprofundada. Todas as alterações são salvas automaticamente.',
+    text: 'O marco (Day-1 ou release) é definido na etapa. As funcionalidades vinculadas herdam esse marco e aparecem na Timeline. Todas as alterações são salvas automaticamente.',
   },
 ];
 

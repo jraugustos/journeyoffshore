@@ -44,8 +44,7 @@ export function csvExport(state: WorkspaceData, kind: string, matrix: RecordData
         item.status,
       ]),
     );
-  } else if (['csd', 'actions', 'decisions'].includes(kind)) {
-    const key = kind === 'actions' ? 'actionPlan' : kind;
+  } else if (['csd', 'decisions'].includes(kind)) {
     headers = [
       'Frente',
       'Tipo',
@@ -59,7 +58,7 @@ export function csvExport(state: WorkspaceData, kind: string, matrix: RecordData
       'Critério ou evidência',
     ];
     rows = state.boards.flatMap((board) =>
-      (board[key] || []).map((item: RecordData) => [
+      (board[kind] || []).map((item: RecordData) => [
         board.name,
         item.type,
         item.title,
@@ -177,7 +176,6 @@ export function htmlExport(state: WorkspaceData, matrix: RecordData) {
                 ['asis', 'AS-IS'],
                 ['csd', 'CSD'],
                 ['decisions', 'Decisões'],
-                ['actionPlan', 'Plano de ação'],
               ]
                 .map(([key, title]) =>
                   (board[key] || []).length

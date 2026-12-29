@@ -17,7 +17,10 @@ const check = async (name, action) => {
   console.log('PASS ' + name);
 };
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({
+    channel: process.env.OFFSHORE_BROWSER_CHANNEL || 'chrome',
+    headless: true,
+  });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } }),
     page = await context.newPage();
   page.setDefaultTimeout(15000);
@@ -199,9 +202,10 @@ const check = async (name, action) => {
       assert.equal(current.systems.find((p) => p.id === 'qa-system').icon, 'database');
       assert.equal(current.capabilities.find((p) => p.id === 'qa-capability').color, '#37845c');
     });
-    await check('Timeline horizontal, paleta original e expansão do catálogo', async () => {
-      await nav('Launch Timeline');
-      assert.equal(await page.locator('.lt-entry').count(), 11);
+    await check('Timeline horizontal, paleta original e expansão dos casos', async () => {
+      await nav('Timeline');
+      const cases = (await state()).data.boards.reduce((n, b) => n + b.cases.length, 0);
+      assert.equal(await page.locator('.lt-entry').count(), cases);
       assert.equal(await page.locator('.lt-phase-head .lt-phase').count(), 6);
       assert.deepEqual(
         await page
@@ -215,7 +219,35 @@ const check = async (name, action) => {
           'rgb(123, 86, 180)',
         ],
       );
-      assert.equal(await page.locator('.lt-track .lt-marker').count(), 11);
+      assert.ok((await page.locator('.lt-track .lt-marker').count()) >= cases);
+      await page.screenshot({ path: path.join(output, 'timeline-desktop.png') });
+      await nav('Expandir tudo');
+      await page.waitForFunction(
+        (total) => document.querySelectorAll('.lt-entry[open]').length === total,
+        cases,
+      );
+      await page.locator('.oj-study-step-title').first().click();
+      await page.getByRole('dialog').waitFor();
+      await close();
+      await nav('Recolher tudo');
+      await page.waitForFunction(() => !document.querySelector('.lt-entry[open]'));
+      await page.getByLabel('Marco da timeline').selectOption('Release A');
+      const markers = page.locator('.lt-track .lt-marker');
+      assert.ok(await markers.count());
+      for (const phase of await markers.evaluateAll((items) =>
+        items.map((el) => el.dataset.studyPhase),
+      ))
+        assert.equal(phase, 'Release A');
+      await page.getByLabel('Marco da timeline').selectOption('all');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: path.join(output, 'timeline-mobile.png'), fullPage: true });
+      assert.ok(await page.locator('.lt-scroll').evaluate((el) => el.scrollWidth > el.clientWidth));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    });
+    await check('Legenda dos marcos mantém a paleta no catálogo', async () => {
+      await nav('Cadastros e responsáveis');
+      await nav('Funcionalidades');
       assert.deepEqual(
         await page
           .locator('.oj-phase-legend .oj-phase')
@@ -228,28 +260,6 @@ const check = async (name, action) => {
           'rgb(242, 235, 250)',
         ],
       );
-      await page.screenshot({ path: path.join(output, 'timeline-desktop.png') });
-      await nav('Expandir tudo');
-      await page.waitForFunction(() => document.querySelectorAll('.lt-entry[open]').length === 11);
-      await page.locator('.lt-cat').first().locator('summary').click();
-      assert.ok(await page.locator('.lt-prod-row:visible').count());
-      await page.locator('.lt-feature').first().click();
-      await page.getByRole('dialog').waitFor();
-      await close();
-      await nav('Recolher tudo');
-      await page.waitForFunction(() => !document.querySelector('.lt-entry[open]'));
-      await page.getByLabel('Marco da timeline').selectOption('Release D');
-      assert.ok(await page.locator('.lt-entry').count());
-      for (const phase of await page
-        .locator('.lt-entry')
-        .evaluateAll((items) => items.map((el) => el.style.getPropertyValue('--tone'))))
-        assert.equal(phase, '#7b56b4');
-      await page.getByLabel('Marco da timeline').selectOption('all');
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.screenshot({ path: path.join(output, 'timeline-mobile.png'), fullPage: true });
-      assert.ok(await page.locator('.lt-scroll').evaluate((el) => el.scrollWidth > el.clientWidth));
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-      await page.setViewportSize({ width: 1440, height: 1000 });
     });
     await check('Exportações e importação mantêm fotos, país, ícones e históricos', async () => {
       const r = await api.get(base + '/api/export?format=json');

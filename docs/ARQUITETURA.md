@@ -66,9 +66,9 @@ A ação de importar JSON foi removida da interface conforme a revisão do heade
 
 ## Catálogo de trabalho e roadmap derivado
 
-`featureCatalog` é opcional nos metadados JSONB do workspace. Antes da primeira criação/edição, usa-se o catálogo de referência; na primeira alteração, uma cópia completa passa a ser persistida no banco e incluída no backup JSON. IDs estáveis preservam os vínculos de etapas. CSV e HTML usam o catálogo de trabalho. O catálogo original continua separado e sustenta a Timeline Planejada. Não há migração SQL para esta evolução. O controle de conflito do catálogo é conservador e considera a lista completa, evitando sobrescrever uma edição concorrente.
+`featureCatalog` é opcional nos metadados JSONB do workspace. Antes da primeira criação/edição, usa-se o catálogo de referência; na primeira alteração, uma cópia completa passa a ser persistida no banco e incluída no backup JSON. IDs estáveis preservam os vínculos de etapas. CSV e HTML usam o catálogo de trabalho. O catálogo original continua separado, como referência. Não há migração SQL para esta evolução. O controle de conflito do catálogo é conservador e considera a lista completa, evitando sobrescrever uma edição concorrente.
 
-A Timeline Aprofundada é calculada em leitura, sem segunda cópia de planejamento: macroprocessos e contextos na ordem da blueprint, uma linha por caso de uso, marcadores derivados de `steps.release`, incluindo o agrupamento A definir. Os vínculos funcionais vêm das mesmas etapas.
+A Timeline é calculada em leitura, sem segunda cópia de planejamento: macroprocessos e contextos na ordem da blueprint, uma linha por caso de uso, marcadores derivados de `steps.release`, incluindo o agrupamento A definir. Os vínculos funcionais vêm das mesmas etapas.
 
 ## Vínculos e origem do marco
 
@@ -82,6 +82,6 @@ Os campos abaixo ficam no JSONB existente e não exigem migração SQL.
 | `board.contextSupport` | Suporte ao cliente no contexto/produto: canais, áreas operacionais, orientação e `enabled` (ligado ou desligado). Desligar não apaga o conteúdo. |
 | `featureReleaseArchive[]` | Marco que estava na funcionalidade, com justificativa e situação da revisão. |
 
-`step.release` é a única origem do marco. A funcionalidade mostra os marcos das etapas vinculadas. Funcionalidades classificadas em um contexto, mas sem etapa, aparecem na Timeline Aprofundada fora dos marcos, com o motivo. A Timeline Planejada continua sendo a referência original.
+`step.release` é a única origem do marco. A funcionalidade mostra os marcos das etapas vinculadas. Funcionalidades classificadas em um contexto, mas sem etapa, aparecem na Timeline fora dos marcos, com o motivo. `src/data/launch.json` guarda o planejamento original por produto somente como referência: a aplicação não o carrega nem o exibe.
 
 A normalização de perfis e marcos (`src/lib/profiles.ts` e `src/lib/releases.ts`) ocorre na leitura e na importação. Ela pode ser repetida sem efeito adicional e é gravada na próxima alteração confirmada.

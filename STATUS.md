@@ -17,7 +17,7 @@ A aplicação foi reconstruída em componentes React sobre Next.js e TypeScript.
 | Jornadas | Casos e etapas com atores, canais, operação, sistemas, capacidades, dados e funcionalidades |
 | Governança | Oferta, elegibilidade, AS-IS, CSD, decisões com histórico e ações |
 | Cadastros | Pessoas com foto; operações com bandeiras; atores, canais, áreas, sistemas e capacidades com cor e ícone editáveis; vínculos de responsabilidade |
-| Fidelidade visual | Timeline horizontal com preparação e lançamentos, inventário expansível e paleta original dos horizontes |
+| Fidelidade visual | Timeline horizontal dos casos de uso e paleta original dos horizontes |
 | Concorrência | Comparação de valores anteriores, transações e aviso de conflito |
 | Entrega ao time tech | Pacote de código e migrações, configuração e instruções de hospedagem |
 
@@ -58,7 +58,7 @@ A publicação inicial na Vercel está concluída. O uso da equipe deve ocorrer 
 
 ## Revisão das abas e responsabilidades
 
-As abas das frentes recuperam a organização do HTML: oferta na sequência solicitada, AS-IS em etapas ordenáveis, CSD em colunas com tabela de dúvidas e decisões e plano de ação com metadados e conclusão. Cards de funcionalidades possuem borda discreta. Seletores mostram chips ativos e permitem cadastro rápido com vínculo imediato.
+As abas das frentes recuperam a organização do HTML: oferta na sequência solicitada, AS-IS em etapas ordenáveis, CSD em colunas com tabela de dúvidas e decisões. Cards de funcionalidades possuem borda discreta. Seletores mostram chips ativos e permitem cadastro rápido com vínculo imediato.
 
 Responsáveis pertencem ao contexto/produto. Uma capacidade pode ter responsáveis de referência e atribuições específicas em cada contexto. Atribuições antigas em macroprocessos permanecem nos dados, sem herança automática para novos contextos.
 
@@ -100,6 +100,10 @@ Exclusão disponível no rodapé do editor, para funcionalidades originais e nov
 
 ## Ajustes da crítica da plataforma — 29/12/2026
 
-Guia de preenchimento em passos, Dados em nível macro, suporte no contexto/produto, cadastro de perfis, funcionalidades dentro de Cadastros e responsáveis, marco definido somente na etapa e identificação de Legal D-1. Funcionalidades sem etapa aparecem na Timeline Aprofundada com o motivo de estarem fora dos marcos.
+Guia de preenchimento em passos, Dados em nível macro, suporte no contexto/produto, cadastro de perfis, funcionalidades dentro de Cadastros e responsáveis, marco definido somente na etapa e identificação de Legal D-1. Funcionalidades sem etapa aparecem na Timeline com o motivo de estarem fora dos marcos.
 
 Marcos anteriores das funcionalidades são levados à etapa quando não há conflito; os demais ficam listados para revisão. As alterações ainda dependem de revisão e publicação. Dados de produção não foram consultados. Pontos sem definição: [decisões pendentes](docs/DECISOES-PENDENTES.md).
+
+## Timeline única — 29/12/2026
+
+“Launch Timeline” passou a se chamar “Timeline”. A Timeline Planejada e o seletor de visões foram removidos; permanece somente a visão derivada da blueprint, antes chamada Timeline Aprofundada. Nenhum dado salvo foi alterado. A referência original (marcos planejados por produto, preparação e inventário) deixou de aparecer na aplicação e continua em `src/data/launch.json` e no HTML original.

@@ -65,7 +65,7 @@ O HTML acumula camadas de alterações das versões 9 a 17, sobrepondo funções
 | Casos no estado inicial executado | 8 casos padrão e 3 casos específicos de cartões |
 | Conteúdo arquivado pela inicialização existente | 15 casos e 4 ofertas de Onboarding em `v13ArchivedDefaults` |
 | CSD | 52 registros nas quatro frentes com conteúdo de discussão |
-| Decisões e plano de ação | Estruturas disponíveis, sem registros iniciais |
+| Decisões | Estrutura disponível, sem registros iniciais |
 
 A base bruta do HTML contém 26 casos e 19 ofertas. A inicialização antiga retira 15 casos e 4 ofertas da área ativa e os guarda em um arquivo interno. Por isso, o conteúdo embutido e o que aparece ao abrir o aplicativo têm contagens diferentes. A primeira evolução deve manter essa separação inicial sem repetir o arquivamento sobre novos registros criados pelo usuário.
 
@@ -133,9 +133,9 @@ Na matriz, 79 itens têm natureza “RFI + proposta de UX” e 6 são “Hipóte
 | Acesso por senha | Liberar o uso do workspace | Entrada de senha, validação, erro de acesso e encerramento da sessão autenticada |
 | Visão geral | Entender a jornada completa | Blueprint agregado, filtros, seleção de casos por frente e atalhos |
 | Macroetapas | Organizar os agrupamentos representados pelos cards pretos | Adicionar, editar nome, posição e status, vincular frentes e excluir com confirmação do impacto |
-| Frente | Trabalhar um recorte específico | Blueprint, oferta e recorte, AS-IS, CSD e decisões, plano de ação |
+| Frente | Trabalhar um recorte específico | Blueprint, oferta e recorte, AS-IS, CSD e decisões |
 | Acompanhamento | Ler avanço e responsabilidade | Cobertura, validações, casos específicos, dúvidas e ações |
-| Launch Timeline | Consultar a sequência de disponibilização | Day-1, Releases A a D, produtos, funcionalidades e dependências |
+| Timeline | Consultar a sequência dos casos de uso por marco | A definir, Day-1, Releases A a D, contextos/produtos, casos, etapas e funcionalidades |
 | Funcionalidades | Consultar a matriz e sua classificação | Busca, filtros, detalhes, RFI, cobertura e vínculo com a frente |
 | Cadastros e responsáveis | Manter vocabulário compartilhado | Pessoas, atores, canais, operação, sistemas, capacidades e vínculos |
 | Arquivos e exportações | Salvar e transportar o trabalho | JSON, HTML preenchido, CSV e impressão |
@@ -221,7 +221,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF17 | P1 | Classificar o objetivo como Contratar, Consultar, Gerenciar, Resgatar, Transacionar ou Cancelar, ou deixá-lo pendente. |
 | RF18 | P1 | Vincular funcionalidades às etapas e permitir reclassificação de macroprocesso e contexto, preservando os campos originais. O marco é definido na etapa; a funcionalidade mostra os marcos das etapas vinculadas. |
 | RF19 | P1 | Consultar a matriz por ID, nome, contexto, público e marco. O detalhe mantém natureza, cobertura, RFI, observações e fonte. |
-| RF20 | P1 | Definir oferta e recorte com problema, escopo incluído, exclusões e valor esperado. |
+| RF20 | P1 | Definir oferta e recorte com a oferta e o que fica fora do recorte. |
 | RF21 | P1 | Manter produtos e serviços com condições de elegibilidade por perfil. “A definir” é diferente de “Não elegível”. |
 | RF22 | P1 | Manter AS-IS com etapa, ambiente de execução e ator, preservando fontes e referências anteriores. |
 | RF23 | P1 | Manter registros CSD com tipo, status, prioridade, responsável, prazo, próximo passo e evidência. |
@@ -232,7 +232,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF28 | P1 | Filtrar blueprint por macroprocesso, perfil, marco e status sem modificar os dados da sessão. |
 | RF29 | P1 | Exibir a timeline e permitir navegar para a frente e as funcionalidades relacionadas. Ordem de lançamento não representa prioridade de discussão. |
 | RF30 | P1 | Manter cadastros de pessoas, atores, canais, áreas, sistemas e capacidades; permitir referências a registros inativos quando já utilizados. |
-| RF31 | P1 | Exportar casos, CSD, plano de ação e acompanhamento em CSV, com acentos e proteção contra interpretação de texto como fórmula. |
+| RF31 | P1 | Exportar casos, CSD, decisões e acompanhamento em CSV, com acentos e proteção contra interpretação de texto como fórmula. |
 | RF32 | P1 | Disponibilizar modo apresentação, recolhimento do menu e impressão da tela atual. |
 | RF33 | Fora do escopo atual | A tela “Registros preservados” foi retirada por solicitação do usuário. Os dados históricos continuam preservados no backup JSON. |
 | RF34 | P2 | Detectar referências quebradas e alterações concorrentes entre abas antes de uma gravação substituir outra sessão. |
@@ -248,7 +248,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF44 | P1 | Selecionar país no cadastro da operação, com bandeiras de Brasil, EUA e Portugal; refletir o país na lista, nos seletores e nas etapas. Preservar países personalizados de importações. |
 | RF45 | P1 | Escolher cor e ícone de atores, canais, operações, sistemas e capacidades; refletir a escolha em todas as tags vinculadas. Manter a biblioteca visual do HTML aprovado. |
 | RF46 | P1 | Manter a paleta do HTML para horizontes: Day-1 vermelho, Release A amarelo, B verde, C azul e D roxo. Aplicar no blueprint, catálogo e timeline, incluindo nomes legados equivalentes a Day-1. A marca Legal D-1 permanece visível dentro de Day-1. |
-| RF47 | P1 | Exibir o Launch Timeline em grade horizontal com Today / Now, Day-1 e Releases A–D, preparação e lançamento. Permitir filtrar, expandir e recolher, consultar produtos por categoria e abrir funcionalidades e frentes relacionadas; manter rolagem horizontal no celular. |
+| RF47 | P1 | Exibir a Timeline em grade horizontal com A definir, Day-1 e Releases A–D, uma linha por caso de uso da blueprint. Permitir filtrar, expandir e recolher e abrir etapas, funcionalidades e frentes relacionadas; manter rolagem horizontal no celular. |
 | RF48 | P1 | Remover o item “Configurar workshop” da navegação. Manter metadados já existentes nas exportações para preservar a continuidade. |
 
 ## Regras de negócio e integridade
@@ -295,7 +295,7 @@ Textos como “A definir”, “A detalhar”, “A validar”, “Pendente” o
 
 ### Validação, marcos e natureza
 
-Os cinco blocos de validação são Blueprint, Oferta e recorte, AS-IS, CSD e decisões e Plano de ação. Cada um admite A iniciar, Em construção e Validado.
+Os quatro blocos de validação são Blueprint, Oferta e recorte, AS-IS e CSD e decisões. Cada um admite A iniciar, Em construção e Validado.
 
 Os marcos são Day-1 e Releases A, B, C e D. A base também preserva valores de origem como Atual → Day-1 e Sem fase definida. A apresentação pode normalizar equivalentes conhecidos sem apagar o texto original da fonte.
 
@@ -551,9 +551,9 @@ O anexo a seguir inventaria as funcionalidades do material recebido. Nome, ID e 
 
 ## Ajustes de fidelidade e gestão — 31/10/2026
 
-1. Oferta deve apresentar, tanto na leitura quanto na edição: Problema (o que queremos resolver), Oferta, Recorte, Fora do recorte e Resultado esperado.
+1. Oferta deve apresentar, tanto na leitura quanto na edição: Oferta e Fora do recorte. Problema, Recorte e Resultado esperado saíram da interface em 29/12/2026; o conteúdo já preenchido permanece no banco e no JSON.
 2. AS-IS deve ser uma lista numerada de etapas, editável e reordenável, com onde acontece, quem faz, referência e fonte.
-3. CSD mantém as colunas Certezas/Suposições/Dúvidas, quadro de decisões, tabela de dúvidas, filtros e histórico. O plano de ação mantém cards de entregas com responsável, prazo, prioridade, horizonte, critério de conclusão e controle de conclusão.
+3. CSD mantém as colunas Certezas/Suposições/Dúvidas, quadro de decisões, tabela de dúvidas, filtros e histórico. O plano de ação saiu da interface e das exportações CSV e HTML em 29/12/2026; as ações já registradas permanecem no banco e no JSON.
 4. Seletores exibem as escolhas como itens ativos removíveis, com busca e cadastro rápido sem abandonar o editor. O cadastro e o vínculo são persistidos juntos.
 5. Responsáveis pelo contexto/produto coordenam o recorte. Responsáveis por capacidade respondem pela especialidade naquele contexto. Responsáveis de referência de uma capacidade são o padrão quando não há atribuição específica; uma atribuição específica, inclusive vazia, prevalece. A mesma capacidade pode ter responsáveis diferentes por contexto.
 6. Exclusão de macroprocesso remove os contextos associados; exclusão de contexto remove seus dados aninhados; exclusão de etapa afeta somente o caso selecionado. Exigir confirmação e informar a abrangência. Preservar o conteúdo removido e os vínculos em `deletedItems` no JSON, limpar referências operacionais e manter as funcionalidades no catálogo. Permitir excluir o último item e reconstruir o projeto vazio.
