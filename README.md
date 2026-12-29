@@ -63,6 +63,8 @@ A suíte adicional de fidelidade pode ser executada com `npm run test:fidelity`,
 
 `npm run test:structure` verifica inserção por posição, edição e movimentação de contextos, persistência, filtros, teclado, toque e exportação, também com `TEST_BASE_URL` e `TEST_PROJECT_PASSWORD` de uma base isolada.
 
+`npm run test:offers` verifica a linha Produto / serviço: faixas sobre várias etapas, troca, reordenação, filtros e exclusão, com as mesmas variáveis.
+
 `npm run test:critique` verifica o guia, canais por ator, suporte, perfis, marcos da etapa, Legal D-1 e a migração dos marcos anteriores, com as mesmas variáveis.
 
 Os testes de navegador criam dados sintéticos e restauram a base inicial da instância testada. Execute-os somente contra uma base isolada. As capturas e o resultado são gravados na pasta temporária indicada pela suíte.

@@ -39,6 +39,7 @@ import {
   uniqueProfileName,
   visibleCase,
 } from '@/lib/profiles';
+import { offerSteps, removeOffer } from '@/lib/offers';
 import FeatureCatalog, { EMPTY_FILTERS } from './FeatureCatalog';
 import Guide, { GuideEntry } from './Guide';
 import {
@@ -232,9 +233,16 @@ export default function Workspace() {
     setEditor({ type, boardId: board.id, id });
   }
   function removeRecord(type: string, id: string, title: string) {
-    if (!confirm('Excluir “' + title + '”?')) return;
+    const linked = type === 'offers' ? offerSteps(board, id).length : 0;
+    const impact = !linked
+      ? ''
+      : linked === 1
+        ? ' A etapa vinculada continua no blueprint, sem produto / serviço.'
+        : ` As ${linked} etapas vinculadas continuam no blueprint, sem produto / serviço.`;
+    if (!confirm('Excluir “' + title + '”?' + impact)) return;
     mutate((draft) => {
       const front = draft.boards.find((item) => item.id === board.id)!;
+      if (type === 'offers') return removeOffer(front, id);
       front[type] = front[type].filter((item: RecordData) => item.uid !== id);
     }, true);
   }
@@ -505,7 +513,7 @@ export default function Workspace() {
         </div>
         {blueprint}
         <div className="oj-context">
-          Use o + nas divisórias para inserir itens. Edite os contextos/produtos pelo lápis no
+          Use o + nas divisórias para inserir itens. Edite as tarefas/objetivos pelo lápis no
           cabeçalho. A visão geral e as frentes mostram os mesmos registros.
         </div>
         <div className="oj-front-links">
@@ -752,7 +760,7 @@ export default function Workspace() {
             </div>
             <section className="oj-record-section oj-context-responsibilities">
               <div className="oj-section-heading">
-                <h2>Responsabilidades por capacidade neste contexto</h2>
+                <h2>Responsabilidades por capacidade nesta tarefa / objetivo</h2>
                 <button
                   className="btn"
                   aria-haspopup="dialog"
@@ -1181,7 +1189,7 @@ export default function Workspace() {
             ))}
             {!data.responsibilities?.length && (
               <div className="oj-empty-panel">
-                Associe pessoas e capacidades a um contexto/produto.
+                Associe pessoas e capacidades a uma tarefa/objetivo.
               </div>
             )}
           </>
@@ -1533,9 +1541,9 @@ export default function Workspace() {
             if (
               !confirm(
                 target.type === 'macro'
-                  ? `Excluir este macroprocesso e seus ${count} contextos/produtos? Seus casos, etapas e registros serão removidos da área ativa e preservados no backup JSON.`
+                  ? `Excluir este macroprocesso e suas ${count} tarefas/objetivos? Seus casos, etapas e registros serão removidos da área ativa e preservados no backup JSON.`
                   : target.type === 'front'
-                    ? 'Excluir este contexto/produto e todos os seus casos e etapas? O conteúdo será preservado no backup JSON.'
+                    ? 'Excluir esta tarefa/objetivo e todos os seus casos e etapas? O conteúdo será preservado no backup JSON.'
                     : 'Excluir esta etapa? As funcionalidades permanecem no catálogo e o conteúdo no backup JSON.',
               )
             )

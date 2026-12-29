@@ -111,3 +111,9 @@ Marcos anteriores das funcionalidades são levados à etapa quando não há conf
 ## Perfis por etapa — 29/12/2026
 
 Cada etapa indica, por perfil, “Atende”, “Não usa” ou “Sem marcação”. Ao filtrar a blueprint por um perfil, as etapas “Não usa” saem do percurso e a contagem informa quantas saíram e quantas ainda não têm marcação. Etapas existentes ficam sem marcação e continuam visíveis. O caso de uso escolhido é mantido se atender ao perfil; caso contrário, aparece o caso padrão. A exportação HTML inclui as marcações.
+
+## Tarefa / objetivo e linha Produto / serviço — 29/12/2026
+
+O nível antes chamado contexto / produto passou a se chamar tarefa / objetivo em toda a interface. Os nomes já cadastrados não mudaram.
+
+O blueprint tem uma linha Produto / serviço acima das etapas. Uma faixa abrange uma ou mais etapas vizinhas e usa os registros de Produtos e serviços de Oferta e recorte. Nenhuma etapa existente foi preenchida. Reordenar etapas pode dividir a faixa, sem perder o vínculo; com filtros, a faixa cobre as etapas visíveis.

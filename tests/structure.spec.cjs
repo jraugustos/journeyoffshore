@@ -75,28 +75,28 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
       await saved();
       assert.equal((await state()).data.macros[1].id, macroId);
     });
-    await check('Cria e edita contexto/produto na própria blueprint', async () => {
-      await page.getByRole('button', { name: 'Adicionar contexto / produto', exact: true }).click();
-      await rename('Nome do contexto / produto', 'Produto Alfa');
+    await check('Cria e edita tarefa/objetivo na própria blueprint', async () => {
+      await page.getByRole('button', { name: 'Adicionar tarefa / objetivo', exact: true }).click();
+      await rename('Nome da tarefa / objetivo', 'Produto Alfa');
       let current = (await state()).data;
       frontId = current.boards.find((b) => b.name === 'Produto Alfa').id;
       await page
-        .getByRole('button', { name: 'Editar contexto / produto Produto Alfa', exact: true })
+        .getByRole('button', { name: 'Editar tarefa / objetivo Produto Alfa', exact: true })
         .click();
       await page
         .locator('dialog.oj-dialog')
         .getByLabel('Descrição', { exact: true })
         .fill('Contexto adaptável ao projeto');
       await close();
-      await insert('Adicionar contexto / produto antes de Produto Alfa');
-      await rename('Nome do contexto / produto', 'Produto Beta');
+      await insert('Adicionar tarefa / objetivo antes de Produto Alfa');
+      await rename('Nome da tarefa / objetivo', 'Produto Beta');
       current = (await state()).data;
       assert.deepEqual(
         current.boards.filter((b) => b.macroId === macroId).map((b) => b.name),
         ['Produto Beta', 'Produto Alfa'],
       );
       await page
-        .getByRole('button', { name: 'Editar contexto / produto Produto Alfa', exact: true })
+        .getByRole('button', { name: 'Editar tarefa / objetivo Produto Alfa', exact: true })
         .click();
       await page.getByLabel('Posição no macroprocesso', { exact: true }).selectOption('0');
       await close();
@@ -130,7 +130,7 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
       assert.equal(
         await page
           .locator('.oj-product')
-          .getByRole('button', { name: 'Editar contexto / produto Produto Alfa' })
+          .getByRole('button', { name: 'Editar tarefa / objetivo Produto Alfa' })
           .count(),
         1,
       );
@@ -191,11 +191,11 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
     await check(
       'Contexto criado na frente fica acessível, pode ser movido e excluído',
       async () => {
-        await insert('Adicionar contexto / produto depois de Produto Alfa');
-        await rename('Nome do contexto / produto', 'Produto Gama');
+        await insert('Adicionar tarefa / objetivo depois de Produto Alfa');
+        await rename('Nome da tarefa / objetivo', 'Produto Gama');
         assert.equal(await page.locator('.board-head h1').innerText(), 'Produto Gama');
         await page
-          .getByRole('button', { name: 'Editar contexto / produto Produto Gama', exact: true })
+          .getByRole('button', { name: 'Editar tarefa / objetivo Produto Gama', exact: true })
           .click();
         await page
           .locator('dialog.oj-dialog')
@@ -207,11 +207,11 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
         assert.equal(gamma.macroId, initial.macros[0].id);
         assert.ok(gamma.cases.every((c) => c.macroId === gamma.macroId));
         await page
-          .getByRole('button', { name: 'Editar contexto / produto Produto Gama', exact: true })
+          .getByRole('button', { name: 'Editar tarefa / objetivo Produto Gama', exact: true })
           .click();
         await page
           .locator('dialog.oj-dialog')
-          .getByRole('button', { name: 'Excluir contexto / produto', exact: true })
+          .getByRole('button', { name: 'Excluir tarefa / objetivo', exact: true })
           .click();
         await saved();
         assert.equal(
@@ -232,7 +232,7 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
       );
       await page.getByRole('button', { name: 'Visão geral', exact: true }).click();
       const button = page.getByRole('button', {
-        name: 'Editar contexto / produto Produto Alfa',
+        name: 'Editar tarefa / objetivo Produto Alfa',
         exact: true,
       });
       await button.scrollIntoViewIfNeeded();

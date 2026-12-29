@@ -13,7 +13,7 @@ Registro de 29/12/2026, a partir da crítica da plataforma. Nada aqui é regra a
 | Etapa | `boards[].cases[].steps[]` | Ordem no caso de uso, objetivo, status, marco, atores, canais, operação, sistemas, dados, atendimento |
 | Capacidade | `capabilities[]`, cadastro único | Nome, descrição, status, cor, ícone e responsáveis de referência |
 | Vínculo | `step.capabilityIds` | Uma etapa usa várias capacidades; uma capacidade serve a várias etapas |
-| Responsabilidade | `responsibilities[]` | Pessoas por capacidade em cada contexto/produto |
+| Responsabilidade | `responsibilities[]` | Pessoas por capacidade em cada tarefa/objetivo |
 | Funcionalidade | `featureCatalog` e `step.featureIds` | Item do catálogo (F001…), diferente das duas anteriores |
 
 Uma etapa tem posição na jornada e marco. Uma capacidade não tem ordem nem marco: é reutilizável.
@@ -92,7 +92,7 @@ Pontos já abertos no próprio material:
 
 ## 6. Atendimento na etapa e suporte transversal
 
-**Decidido em 29/12/2026:** a linha Atendimento saiu do blueprint. O suporte fica em Contexto / Produto (`board.contextSupport`), com um controle para ligar e desligar. A cobertura passou de oito para sete verificações e não considera o suporte.
+**Decidido em 29/12/2026:** a linha Atendimento saiu do blueprint. O suporte fica em Tarefa / objetivo (`board.contextSupport`), com um controle para ligar e desligar. A cobertura passou de oito para sete verificações e não considera o suporte.
 
 **A revisar:** os textos que estavam em Atendimento continuam guardados e aparecem nas definições de suporte do contexto. Nenhum foi convertido.
 

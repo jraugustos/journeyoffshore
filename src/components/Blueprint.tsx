@@ -13,6 +13,7 @@ import { type RecordData, type WorkspaceData } from '@/lib/domain';
 import type { EditorTarget } from './Editor';
 import FieldPopover, { fieldAnchor, fieldPanelId, type FieldAnchor } from './FieldPopover';
 import RecordPicker from './RecordPicker';
+import { offerBands, offerTitle } from '@/lib/offers';
 import { stepPhase } from '@/lib/releases';
 import {
   casesFor,
@@ -337,7 +338,7 @@ export default function Blueprint({
         <p>
           {state.macros.length
             ? 'Altere os filtros para consultar outras partes do blueprint.'
-            : 'Adicione um macroprocesso e organize seus contextos/produtos e etapas.'}
+            : 'Adicione um macroprocesso e organize suas tarefas/objetivos e etapas.'}
         </p>
         {unusedSteps > 0 && <p>{unusedText(unusedSteps, profileName(state, profileFilter))}</p>}
         {!state.macros.length && (
@@ -362,7 +363,7 @@ export default function Blueprint({
   // Macroprocessos and contexts stay fixed on top, in a grid of their own with the same columns.
   const headCells: React.ReactNode[] = [];
   const cells: React.ReactNode[] = [];
-  const bodyRows = 1 + LANES.length + (boardId ? 1 : 0);
+  const bodyRows = 2 + LANES.length + (boardId ? 1 : 0);
   for (const [groupIndex, group] of groups.entries()) {
     const lastGroup = groupIndex === groups.length - 1;
     const macroIndex = state.macros.findIndex((macro) => macro.id === group.macro.id);
@@ -414,7 +415,7 @@ export default function Blueprint({
         >
           <button className="btn" onClick={() => addFront(group.macro.id)}>
             <Plus size={15} />
-            Adicionar contexto / produto
+            Adicionar tarefa / objetivo
           </button>
         </div>,
       );
@@ -424,7 +425,7 @@ export default function Blueprint({
           key={'empty-' + group.macro.id}
           style={{ gridColumn: frontColumn++, gridRow: '1 / span ' + bodyRows }}
         >
-          <p>Crie um contexto/produto para começar a desenhar este macroprocesso.</p>
+          <p>Crie uma tarefa/objetivo para começar a desenhar este macroprocesso.</p>
         </div>,
       );
       continue;
@@ -470,8 +471,8 @@ export default function Blueprint({
               <button
                 className="oj-icon"
                 type="button"
-                aria-label={'Editar contexto / produto ' + front.board.name}
-                title="Editar contexto / produto"
+                aria-label={'Editar tarefa / objetivo ' + front.board.name}
+                title="Editar tarefa / objetivo"
                 onClick={() => edit({ type: 'front', boardId: front.board.id })}
               >
                 <Pencil size={14} />
@@ -550,19 +551,18 @@ export default function Blueprint({
           {startsSection && (
             <InsertControl
               start
-              label={'Adicionar contexto / produto antes de ' + front.board.name}
+              label={'Adicionar tarefa / objetivo antes de ' + front.board.name}
               onClick={() => addFront(group.macro.id, front.board.id)}
             />
           )}
           <InsertControl
             end={lastFront}
-            label={'Adicionar contexto / produto depois de ' + front.board.name}
+            label={'Adicionar tarefa / objetivo depois de ' + front.board.name}
             onClick={() => addFront(group.macro.id, siblings[siblingIndex + 1]?.id)}
             alternative={
               frontIndex === group.fronts.length - 1 && nextGroup?.fronts.length
                 ? {
-                    label:
-                      'Adicionar contexto / produto antes de ' + nextGroup.fronts[0].board.name,
+                    label: 'Adicionar tarefa / objetivo antes de ' + nextGroup.fronts[0].board.name,
                     onClick: () => addFront(nextGroup.macro.id, nextGroup.fronts[0].board.id),
                   }
                 : undefined
@@ -570,6 +570,65 @@ export default function Blueprint({
           />
         </div>,
       );
+      let bandColumn = frontColumn;
+      for (const band of front.steps[0].placeholder
+        ? []
+        : offerBands(front.item.steps, front.steps)) {
+        const [first] = band.steps;
+        const name = offerTitle(front.board, band.offerId);
+        const open =
+          activeEditor?.type === 'step' &&
+          activeEditor.section === 'offer' &&
+          activeEditor.id === first.uid;
+        cells.push(
+          <div
+            className={'bp-cell oj-offer' + (band.offerId ? ' is-set' : '')}
+            key={'offer-' + first.uid}
+            style={{ gridColumn: `${bandColumn} / span ${band.steps.length}`, gridRow: 1 }}
+          >
+            <button
+              type="button"
+              aria-label={
+                name
+                  ? `Produto / serviço ${name}: ${band.steps.map((step) => step.name).join(', ')}`
+                  : 'Definir produto / serviço de ' + first.name
+              }
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls={open ? fieldPanelId('step', first.uid, 'offer') : undefined}
+              onClick={(event) =>
+                edit({
+                  type: 'step',
+                  boardId: front.board.id,
+                  caseId: front.item.uid,
+                  id: first.uid,
+                  section: 'offer',
+                  stepIds: band.stepIds,
+                  anchor: {
+                    ...fieldAnchor(event.currentTarget),
+                    left: event.currentTarget.firstElementChild!.getBoundingClientRect().left,
+                    width: 0,
+                  },
+                })
+              }
+            >
+              <span>
+                {!name && <Plus size={13} aria-hidden="true" />}
+                {name || 'Definir produto / serviço'}
+              </span>
+            </button>
+          </div>,
+        );
+        bandColumn += band.steps.length;
+      }
+      if (front.steps[0].placeholder)
+        cells.push(
+          <div
+            className="bp-cell oj-offer"
+            key={'offer-empty-' + front.board.id}
+            style={{ gridColumn: frontColumn, gridRow: 1 }}
+          />,
+        );
       for (const [index, step] of front.steps.entries()) {
         const column = frontColumn + index;
         const stepIndex = front.item.steps.findIndex((item: RecordData) => item.uid === step.uid);
@@ -591,7 +650,7 @@ export default function Blueprint({
           <div
             className="bp-cell bp-step-head oj-step oj-structure-cell"
             key={'step-' + step.uid}
-            style={{ gridColumn: column, gridRow: 1 }}
+            style={{ gridColumn: column, gridRow: 2 }}
             data-structure-id={step.uid}
           >
             <div className="bp-step-count">
@@ -725,7 +784,7 @@ export default function Blueprint({
               type="button"
               className="bp-cell bp-value oj-lane"
               key={key + '-' + step.uid}
-              style={{ gridColumn: column, gridRow: laneIndex + 2 }}
+              style={{ gridColumn: column, gridRow: laneIndex + 3 }}
               aria-label={'Editar ' + label.toLocaleLowerCase() + ' de ' + step.name}
               onClick={(event) =>
                 step.placeholder
@@ -821,7 +880,7 @@ export default function Blueprint({
                 Macroprocessos
               </div>
               <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 2 }}>
-                Contexto / produto
+                Tarefa / objetivo
               </div>
               {headCells}
             </div>
@@ -839,18 +898,21 @@ export default function Blueprint({
             style={{
               ...columnStyle,
               gridTemplateRows:
-                `minmax(145px,auto) repeat(${LANES.length},minmax(88px,auto))` +
+                `auto minmax(145px,auto) repeat(${LANES.length},minmax(88px,auto))` +
                 (boardId ? ' auto' : ''),
             }}
           >
             <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 1 }}>
+              Produto / serviço
+            </div>
+            <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 2 }}>
               Etapas do processo
             </div>
             {LANES.map(([key, label, description], index) => (
               <div
                 className="bp-cell bp-label"
                 key={key}
-                style={{ gridColumn: 1, gridRow: index + 2 }}
+                style={{ gridColumn: 1, gridRow: index + 3 }}
               >
                 {label}
                 <small>{description}</small>

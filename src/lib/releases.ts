@@ -48,7 +48,7 @@ export function featureVisibility(
     };
   return {
     kind: 'no-context',
-    text: 'Fora dos marcos da timeline: escolha um contexto/produto e vincule a uma etapa.',
+    text: 'Fora dos marcos da timeline: escolha uma tarefa/objetivo e vincule a uma etapa.',
   };
 }
 

@@ -32,7 +32,7 @@ export function insertFront(state: WorkspaceData, macroId: string, beforeId?: st
     throw new Error('Macroprocesso não encontrado.');
   if (beforeId && !state.boards.some((board) => board.id === beforeId && board.macroId === macroId))
     throw new Error('A posição não pertence a este macroprocesso.');
-  const front = newFront(macroId, 'Novo contexto / produto');
+  const front = newFront(macroId, 'Nova tarefa / objetivo');
   insertBefore(state.boards, front, beforeId);
   syncFronts(state);
   return front;
@@ -61,7 +61,7 @@ export function moveFront(
 ) {
   const front = state.boards.find((board) => board.id === boardId);
   if (!front || !state.macros.some((macro) => macro.id === macroId))
-    throw new Error('Contexto ou macroprocesso não encontrado.');
+    throw new Error('Tarefa / objetivo ou macroprocesso não encontrado.');
   if (beforeId === boardId) return;
   if (beforeId && !state.boards.some((board) => board.id === beforeId && board.macroId === macroId))
     throw new Error('A posição não pertence a este macroprocesso.');

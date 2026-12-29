@@ -10,11 +10,11 @@ const lanes = (...keys: string[]) => keys.map((key) => [lane(key)[1], lane(key)[
 export const GUIDE_STEPS: { title: string; text: string; items?: string[][] }[] = [
   {
     title: 'Monte a estrutura',
-    text: 'Use o + nas divisórias para inserir macroprocessos, contextos/produtos e etapas na posição desejada. A visão geral e as frentes mostram os mesmos registros.',
+    text: 'Use o + nas divisórias para inserir macroprocessos, tarefas/objetivos e etapas na posição desejada. A visão geral e as frentes mostram os mesmos registros.',
   },
   {
-    title: 'Defina o contexto / produto',
-    text: 'O lápis do contexto permite editar nome, posição, macroprocesso e responsáveis. Na mesma área cinza, ligue Suporte para informar por onde o cliente consegue ajuda em qualquer etapa.',
+    title: 'Defina a tarefa / objetivo e os produtos',
+    text: 'O lápis da tarefa / objetivo permite editar nome, posição, macroprocesso e responsáveis. Na mesma área cinza, ligue Suporte para informar por onde o cliente consegue ajuda em qualquer etapa. Na linha Produto / serviço, escolha o produto e marque as etapas que ele abrange. São os mesmos registros de Oferta e recorte.',
   },
   {
     title: 'Escolha o caso de uso',
