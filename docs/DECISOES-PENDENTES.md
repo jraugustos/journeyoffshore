@@ -92,13 +92,9 @@ Pontos já abertos no próprio material:
 
 ## 6. Atendimento na etapa e suporte transversal
 
-**Hoje:** o suporte fica em Contexto / Produto (`board.contextSupport`) e usa os cadastros de canais e áreas operacionais. O campo Atendimento da etapa foi mantido e continua contando na cobertura. Nenhum texto ou ator foi convertido.
+**Decidido em 29/12/2026:** a linha Atendimento saiu do blueprint. O suporte fica em Contexto / Produto (`board.contextSupport`), com um controle para ligar e desligar. A cobertura passou de oito para sete verificações e não considera o suporte.
 
-**Registros a revisar na base inicial:** etapa “Suporte e disputas” (Cartão de crédito), F034, F075, F076, F083 e o item de CSD “Atendimento e disputas”. A base inicial não tem atores cadastrados. Para os demais dados, a edição do suporte lista os textos de atendimento das etapas daquele contexto.
-
-**Pergunta:** o campo Atendimento da etapa deve continuar existindo? Suporte deve contar na cobertura?
-
-**Impacto:** retirar o campo muda a cobertura de oito para sete verificações e exige destino para os textos existentes.
+**A revisar:** os textos que estavam em Atendimento continuam guardados e aparecem nas definições de suporte do contexto. Nenhum foi convertido.
 
 ## 7. Marco na etapa: exceções
 

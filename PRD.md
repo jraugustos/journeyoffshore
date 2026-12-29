@@ -99,7 +99,7 @@ Na matriz, 79 itens têm natureza “RFI + proposta de UX” e 6 são “Hipóte
 | P0 | A limpeza da versão 13 reconhece apenas `13.0` como versão já migrada | Casos específicos de Onboarding, Banking e Investimentos e ofertas de Onboarding podem sair da área ativa ao normalizar dados da versão 17 | Tornar a migração idempotente e preservar os novos registros |
 | P0 | Uma camada de normalização acessa `formatVersion` quando a camada anterior retorna `null` | Importações inválidas geram erro técnico em vez de rejeição controlada | Validar a entrada e interromper a cadeia com segurança |
 | P1 | Código e estilos estão concentrados no HTML e acumulam sobrescritas | Maior risco de regressões e alto custo de manutenção | Reconstruir o projeto na stack a definir, preservando os fluxos e dados relevantes |
-| P1 | Alguns textos de acompanhamento ainda descrevem seis campos por etapa | A explicação não corresponde ao cálculo da versão 17 | Explicar sete dimensões e objetivo, totalizando oito verificações |
+| P1 | Alguns textos de acompanhamento ainda descrevem seis campos por etapa | A explicação não corresponde ao cálculo da versão 17 | Explicar seis dimensões e objetivo, totalizando sete verificações |
 | P1 | Título, versão de dados e nome de exportação divergem | Dificuldade de suporte e identificação da sessão | Unificar a identificação da versão entregue |
 | P1 | Há um script externo de instrumentação antes do elemento `html` | Uma abertura do arquivo pode fazer uma solicitação externa desnecessária ao funcionamento local | Remover a dependência na nova distribuição |
 | P2 | Componentes antigos de modal, ícones e formulários seguem implementações diferentes | Experiência de teclado e manutenção inconsistentes | Consolidar componentes em uma etapa posterior |
@@ -275,7 +275,7 @@ Contas individuais e permissões por papel permanecem uma decisão separada. O r
 
 ### Blueprint e cobertura
 
-Cada etapa possui sete dimensões do desenho: ator, canal, operação, sistema, capacidades, dados e atendimento. O objetivo do processo é uma classificação adicional. A cobertura da versão atual considera oito verificações:
+Cada etapa possui seis dimensões do desenho: ator, canal, operação, sistema, capacidades e dados. O suporte ao cliente fica no contexto/produto e não entra na cobertura. O objetivo do processo é uma classificação adicional. A cobertura da versão atual considera sete verificações:
 
 | Verificação | Condição de preenchimento |
 | --- | --- |
@@ -285,10 +285,9 @@ Cada etapa possui sete dimensões do desenho: ator, canal, operação, sistema, 
 | Sistema | Pelo menos um sistema associado |
 | Capacidades | Pelo menos uma capacidade associada ou descrição significativa |
 | Dados | Dispensa explícita ou lista de dados nomeados com tipo e fornecedor cadastrados |
-| Atendimento | Descrição significativa de como o atendimento acontece |
 | Objetivo | Um dos seis objetivos disponíveis selecionado |
 
-A cobertura é `verificações preenchidas ÷ verificações aplicáveis × 100`, arredondada para um inteiro. Cada etapa ativa do caso padrão contribui com oito verificações. Etapas desativadas ficam fora do cálculo. A opção “sem dados adicionais” satisfaz a verificação de dados porque registra uma conclusão explícita da equipe.
+A cobertura é `verificações preenchidas ÷ verificações aplicáveis × 100`, arredondada para um inteiro. Cada etapa ativa do caso padrão contribui com sete verificações. Etapas desativadas ficam fora do cálculo. A opção “sem dados adicionais” satisfaz a verificação de dados porque registra uma conclusão explícita da equipe.
 
 Na agregação, somam-se numeradores e denominadores das frentes no ciclo; não se tira uma média simples dos percentuais de cada frente. Frentes ou macroprocessos não priorizados ou desativados ficam fora dessa agregação, conforme a regra vigente.
 
@@ -319,7 +318,7 @@ Uma funcionalidade pode ter marco original e os marcos das etapas em que partici
 | Macroprocesso | `id`, `name`, `short`, `status`, `ownerIds`, `boards` | Agrupa frentes e referencia pessoas |
 | Frente | `id`, `macroId`, `name`, `status`, `scope`, `ownerIds`, `blueprintProgress`, `progress` | Contém casos, ofertas, AS-IS, CSD, decisões e ações |
 | Caso | `uid`, `boardId`, `macroId`, `title`, `ref`, `isDefault`, `profiles`, `need`, `trigger`, `result`, `exception`, `steps` | Pertence a uma frente e contém etapas |
-| Etapa | `uid`, `name`, `objective`, `status`, `release`, `actorIds`, `channelIds`, `actorChannels`, `systemIds`, `operationLinks`, `capabilityIds`, `support`, `featureIds` | Referencia cadastros, funcionalidades e dados necessários |
+| Etapa | `uid`, `name`, `objective`, `status`, `release`, `actorIds`, `channelIds`, `systemIds`, `operationLinks`, `capabilityIds`, `featureIds` | Referencia cadastros, funcionalidades e dados necessários |
 | Dado necessário | `uid`, `name`, `providerKind`, `providerId`, `note` | Pertence à etapa e referencia sistema ou capacidade |
 | Cadastro | `id`, `name`, `description`, `status`, `color`, `icon` | Tipos: pessoas, atores, canais, operação, sistemas e capacidades |
 | Responsabilidade | `uid`, `capabilityId`, `context`, `personIds`, `role` | Liga capacidade e pessoas a uma frente ou macroprocesso |
@@ -445,7 +444,7 @@ Não há metas de adoção ou produtividade definidas. Cobertura e validações 
 | Vocabulário | Manter termos em inglês e nomes de perfis como no material ou criar glossário aprovado? | Consistência da interface |
 | Documentos de referência | Quais arquivos originais devem ser ligados ao workspace e com qual controle de atualização? | Qualidade das fontes e manutenção da matriz |
 | Dados arquivados | Manter os registros históricos no backup JSON | Tela de recuperação retirada do escopo atual |
-| Critério de cobertura | Os oito itens devem manter o mesmo peso para todas as etapas? | Métrica e leitura de completude |
+| Critério de cobertura | Os sete itens devem manter o mesmo peso para todas as etapas? | Métrica e leitura de completude |
 | Capacidade e suporte | Quais navegadores, volumes e ambientes precisam de suporte formal? | Testes e metas de desempenho |
 | Marca e compartilhamento | Há diretrizes e permissões de uso dos ativos na distribuição pretendida? | Apresentação e publicação futura |
 

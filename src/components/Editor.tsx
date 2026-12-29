@@ -56,7 +56,6 @@ export { default as SelectRecords } from './RecordPicker';
 import SelectRecords from './RecordPicker';
 import { moveFront } from '@/lib/blueprintStructure';
 import { createFeature, editableFeatures } from '@/lib/features';
-import { channelsFor, setActorChannels, setActors, setChannels } from '@/lib/actorChannels';
 import { featureLinks, featureVisibility } from '@/lib/releases';
 import { profileKey, selectableProfiles } from '@/lib/profiles';
 import { Phase } from './Visuals';
@@ -179,7 +178,10 @@ function StepSupportNotes({ board }: { board?: RecordData }) {
           ? '1 registro de atendimento nas etapas'
           : notes.length + ' registros de atendimento nas etapas'}
       </strong>
-      <p className="oj-help">Continuam nas etapas. Revise se algum descreve o suporte geral.</p>
+      <p className="oj-help">
+        A linha Atendimento saiu do blueprint. Estes textos continuam guardados; copie para o
+        suporte o que ainda valer.
+      </p>
       <dl className="oj-source">
         {notes.map((note: RecordData) => (
           <div key={note.key}>
@@ -243,9 +245,7 @@ export default function Editor({
         moveFront(draft, destination.id, value);
         return;
       }
-      if (target.type === 'step' && key === 'actorIds') setActors(destination, value);
-      else if (target.type === 'step' && key === 'channelIds') setChannels(destination, value);
-      else destination[key] = value;
+      destination[key] = value;
       if (target.type === 'macro' && key === 'name') destination.short = value;
       if (target.type === 'front' && key === 'name') destination.short = value;
     }, immediate);
@@ -317,9 +317,7 @@ export default function Editor({
       draft[kind].push({ id, name, status: 'Ativo', description: '', ...VISUAL_DEFAULTS[kind] });
       const destination = editableRecord(draft, target);
       const linked = [...(destination[key] || []), id];
-      if (target.type === 'step' && key === 'actorIds') setActors(destination, linked);
-      else if (target.type === 'step' && key === 'channelIds') setChannels(destination, linked);
-      else if (key === 'operationLinks')
+      if (key === 'operationLinks')
         destination.operationLinks = [
           ...(destination.operationLinks || []),
           { areaId: id, role: '' },
@@ -339,44 +337,6 @@ export default function Editor({
       onCreate={(name) => createLinked(kind, key, name)}
     />
   );
-  const actorChannelPickers = () =>
-    (record.actorIds || []).map((actorId: string) => {
-      const name =
-        state.actors.find((item: RecordData) => item.id === actorId)?.name || 'Vínculo a revisar';
-      const channels = channelsFor(record, actorId);
-      return (
-        <div className="oj-actor-channel-field" key={actorId}>
-          <SelectRecords
-            kind="channels"
-            label={'Canais usados por ' + name}
-            records={state.channels}
-            selected={channels || []}
-            onChange={(ids) =>
-              change((draft) => setActorChannels(editorRecord(draft, target)!, actorId, ids), true)
-            }
-            onCreate={(channel) =>
-              change((draft) => {
-                const id = uid();
-                draft.channels.push({
-                  id,
-                  name: channel,
-                  status: 'Ativo',
-                  description: '',
-                  ...VISUAL_DEFAULTS.channels,
-                });
-                const step = editorRecord(draft, target)!;
-                setActorChannels(step, actorId, [...(channelsFor(step, actorId) || []), id]);
-              }, true)
-            }
-          />
-          {!channels?.length && record.channelIds?.length > 0 && (
-            <small className="oj-to-define">
-              Canal a definir. A etapa já tem canais; indique quais este ator usa.
-            </small>
-          )}
-        </div>
-      );
-    });
   let title = DEFINITIONS[target.type]?.title || 'Editar registro';
   let body: React.ReactNode;
   if (target.type === 'macro') {
@@ -455,17 +415,6 @@ export default function Editor({
           </label>
         )}
         {picker('people', 'ownerIds', 'Responsáveis pelo contexto / produto')}
-        {!target.section && (
-          <div className="oj-context">
-            <button
-              type="button"
-              className="btn tiny"
-              onClick={() => open({ type: 'support', boardId: record.id })}
-            >
-              Editar suporte ao cliente
-            </button>
-          </div>
-        )}
       </>
     );
   } else if (target.type === 'support') {
@@ -718,7 +667,6 @@ export default function Editor({
             <summary>Ator e canal</summary>
             {show('actor') && picker('actors', 'actorIds', 'Atores')}
             {show('channel') && picker('channels', 'channelIds', 'Canais')}
-            {actorChannelPickers()}
           </details>
         )}
         {show('operation') && (
@@ -998,15 +946,6 @@ export default function Editor({
             </label>
           </details>
         )}
-        {show('support') && (
-          <>
-            {field('support', 'Atendimento nesta etapa', 'textarea')}
-            <p className="oj-help full">
-              Use só para o que é específico desta etapa. O suporte que vale para todo o
-              contexto/produto fica na área cinza do blueprint.
-            </p>
-          </>
-        )}
         {show('features') && (
           <details className="oj-editor-section" open={!!target.section}>
             <summary>Funcionalidades vinculadas</summary>
@@ -1279,7 +1218,7 @@ export default function Editor({
       operation: 'Operação',
       capabilities: 'Capacidades',
       data: 'Dados necessários',
-      support: target.type === 'support' ? 'Suporte ao cliente' : 'Atendimento nesta etapa',
+      support: 'Suporte ao cliente',
       objective: 'Objetivo do processo',
       status: 'Status',
       release: 'Marco desta etapa',

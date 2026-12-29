@@ -14,7 +14,7 @@ export const GUIDE_STEPS: { title: string; text: string; items?: string[][] }[] 
   },
   {
     title: 'Defina o contexto / produto',
-    text: 'O lápis do contexto permite editar nome, posição, macroprocesso e responsáveis. Na mesma área cinza, informe o suporte: por onde o cliente consegue ajuda em qualquer etapa.',
+    text: 'O lápis do contexto permite editar nome, posição, macroprocesso e responsáveis. Na mesma área cinza, ligue Suporte para informar por onde o cliente consegue ajuda em qualquer etapa.',
   },
   {
     title: 'Escolha o caso de uso',
@@ -22,7 +22,7 @@ export const GUIDE_STEPS: { title: string; text: string; items?: string[][] }[] 
   },
   {
     title: 'Diga quem faz e por onde',
-    text: 'Clique em uma célula para preencher. Com mais de um ator na etapa, indique o canal de cada um.',
+    text: 'Clique em uma célula para preencher. Uma etapa pode ter mais de um ator e mais de um canal.',
     items: lanes('actor', 'channel'),
   },
   {

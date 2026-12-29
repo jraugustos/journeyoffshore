@@ -403,6 +403,12 @@ export default function Workspace() {
       addFront={addFront}
       addStep={addStep}
       moveStep={moveStep}
+      setSupport={(id, on) =>
+        mutate((draft) => {
+          const front = draft.boards.find((item) => item.id === id)!;
+          front.contextSupport = { ...front.contextSupport, enabled: on };
+        }, true)
+      }
     />
   );
   const recordList = (type: string, title: string) => (
@@ -992,7 +998,7 @@ export default function Workspace() {
           </button>
         </div>
         <p className="oj-context">
-          Sete dimensões e o objetivo do processo: oito verificações por etapa. A validação dos
+          Seis dimensões e o objetivo do processo: sete verificações por etapa. A validação dos
           quatro blocos é uma decisão manual.
         </p>
         <div className="bp-table-scroll">
