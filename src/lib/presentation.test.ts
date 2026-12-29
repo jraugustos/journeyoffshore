@@ -3,7 +3,7 @@ import {
   canonicalPhase,
   countryCode,
   countryName,
-  featurePhase,
+  isLegalDayOne,
   PHASES,
   validPhoto,
 } from './presentation';
@@ -13,12 +13,18 @@ import seed from '../data/seed.json';
 import matrix from '../data/matrix.json';
 
 describe('Fidelidade dos cadastros e horizontes', () => {
-  it('mantém o mesmo horizonte para os nomes legados do Day-1 e distingue uma revisão vazia da fonte', () => {
+  it('mantém o mesmo horizonte para os nomes legados do Day-1', () => {
     for (const value of ['Legal Day One', 'Atual / Day-1', 'Atual + Day-1', 'Atual → Day-1'])
       expect(canonicalPhase(value)).toBe('Day-1');
-    expect(featurePhase({ marco_produto: 'Release A' }, {})).toBe('Release A');
-    expect(featurePhase({ marco_produto: 'Release A' }, { release: '' })).toBe('');
     expect(new Set(Object.values(PHASES).map((p) => p.tone)).size).toBe(5);
+  });
+  it('reconhece as grafias de Legal D-1 sem confundir com Day-1 ou outros valores', () => {
+    for (const value of ['Legal Day One', 'Legal D-1', 'legal day-1', 'Legal D1']) {
+      expect(isLegalDayOne(value)).toBe(true);
+      expect(canonicalPhase(value)).toBe('Day-1');
+    }
+    for (const value of ['Day-1', 'Atual → Day-1', 'Legal', 'Release D', '', undefined])
+      expect(isLegalDayOne(value)).toBe(false);
   });
   it('reconhece países antigos sem apagar países personalizados', () => {
     expect(countryCode('Brasil')).toBe('BR');

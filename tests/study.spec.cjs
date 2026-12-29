@@ -32,6 +32,10 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       .click();
   };
   const nav = async (name) => page.getByRole('button', { name, exact: true }).click();
+  const openFeatures = async () => {
+    await nav('Cadastros e responsáveis');
+    await nav('Funcionalidades');
+  };
   const check = async (name, fn) => {
     await fn();
     results.push({ name, result: 'passed' });
@@ -45,7 +49,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
     initial = (await state()).data;
     let id, boardId;
     await check('Criar e editar funcionalidade persiste e exporta', async () => {
-      await nav('Funcionalidades');
+      await openFeatures();
       await nav('Adicionar funcionalidade');
       await page
         .getByLabel('Funcionalidade', { exact: true })
@@ -55,7 +59,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await close();
       await page.reload();
       await saved();
-      await nav('Funcionalidades');
+      await openFeatures();
       await page.getByRole('button').filter({ hasText: 'Fluxo personalizado de abertura' }).click();
       await page.getByLabel('Funcionalidade', { exact: true }).fill('Fluxo personalizado revisado');
       await close();
@@ -154,7 +158,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
     await check(
       'Exclusão confirma impacto, permite cancelar e remove vínculos de todos os casos',
       async () => {
-        await nav('Funcionalidades');
+        await openFeatures();
         await page
           .locator('.bp-catalog-row')
           .filter({ hasText: 'Fluxo personalizado revisado' })
@@ -181,7 +185,7 @@ if (!base || !password) throw Error('Use uma instância isolada.');
         assert.equal(current.featureRouting?.[id], undefined);
         await page.reload();
         await saved();
-        await nav('Funcionalidades');
+        await openFeatures();
         assert.equal(
           await page
             .locator('.bp-catalog-row')

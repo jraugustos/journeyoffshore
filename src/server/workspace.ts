@@ -6,6 +6,8 @@ import {
   type WorkspaceData,
   type RecordData,
 } from '@/lib/domain';
+import { ensureProfiles } from '@/lib/profiles';
+import { migrateFeatureReleases } from '@/lib/releases';
 import { applyChanges, equal, type Change } from '@/lib/changes';
 import seed from '@/data/seed.json';
 import matrix from '@/data/matrix.json';
@@ -15,7 +17,7 @@ const WORKSPACE = 'offshore';
 type Tx = any;
 export const references = () => ({ matrix, launch });
 export function initialData() {
-  return normalizeImported(seed, seed as WorkspaceData);
+  return migrateFeatureReleases(normalizeImported(seed, seed as unknown as WorkspaceData), matrix);
 }
 
 async function write(tx: Tx, data: WorkspaceData, revision: number, create = false) {
@@ -108,7 +110,9 @@ export async function readWorkspace() {
       macroId: front.macroId,
     })),
   };
-  return { data: validateWorkspace(data), revision: row.revision };
+  // Both steps are idempotent; the result reaches the database with the next confirmed change.
+  const upgraded = migrateFeatureReleases(ensureProfiles(data) as WorkspaceData, matrix);
+  return { data: validateWorkspace(upgraded), revision: row.revision };
 }
 
 export async function updateWorkspace(changes: Change[]) {
@@ -149,7 +153,7 @@ export async function updateWorkspace(changes: Change[]) {
 }
 
 export async function replaceWorkspace(input: RecordData, expectedRevision: number) {
-  const normalized = normalizeImported(input, initialData());
+  const normalized = migrateFeatureReleases(normalizeImported(input, initialData()), matrix);
   await database().$transaction(async (tx) => write(tx, normalized, expectedRevision), {
     timeout: 15000,
   });

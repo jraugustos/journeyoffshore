@@ -1,6 +1,6 @@
 # Estado do Offshore Journey
 
-Atualizado em 31 de outubro de 2026. Implementação autorizada pelo usuário após a definição da stack e a decisão de seguir sem Docker.
+Atualizado em 29 de dezembro de 2026. Implementação autorizada pelo usuário após a definição da stack e a decisão de seguir sem Docker.
 
 ## Primeira versão funcional
 
@@ -97,3 +97,9 @@ Launch Timeline possui Timeline Planejada, com a referência original, e Timelin
 ## CRUD completo de funcionalidades — 02/11/2026
 
 Exclusão disponível no rodapé do editor, para funcionalidades originais e novas, com confirmação do impacto. Remove vínculos em todos os casos e a classificação; mantém conteúdo e vínculos históricos no JSON e não reutiliza códigos. Referências excluídas da Timeline Planejada ficam somente para consulta, evitando abrir um editor inexistente. Build e 29 testes de regras passaram; a suíte de navegador inclui cancelamento e exclusão persistente.
+
+## Ajustes da crítica da plataforma — 29/12/2026
+
+Guia de preenchimento em passos, canais por ator, Dados em nível macro, suporte no contexto/produto, cadastro de perfis, funcionalidades dentro de Cadastros e responsáveis, marco definido somente na etapa e identificação de Legal D-1. Funcionalidades sem etapa aparecem na Timeline Aprofundada com o motivo de estarem fora dos marcos.
+
+Marcos anteriores das funcionalidades são levados à etapa quando não há conflito; os demais ficam listados para revisão. As alterações ainda dependem de revisão e publicação. Dados de produção não foram consultados. Pontos sem definição: [decisões pendentes](docs/DECISOES-PENDENTES.md).

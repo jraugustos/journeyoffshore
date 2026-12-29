@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ensureProfiles, profileKey } from './profiles';
 
 export type RecordData = Record<string, any>;
 export type WorkspaceData = RecordData & {
@@ -8,7 +9,13 @@ export type WorkspaceData = RecordData & {
   boards: RecordData[];
 };
 export const STATUSES = ['Em definição', 'Priorizado', 'Não priorizado', 'Desativado'];
-export const PROFILES = ['Private Offshore', 'Private Onshore', 'Special e Person', 'US Person'];
+// Initial records of the profile registry; screens read state.profiles.
+export const DEFAULT_PROFILES = [
+  'Private Offshore',
+  'Private Onshore',
+  'Special e Person',
+  'US Person',
+];
 export const RELEASES = ['Day-1', 'Release A', 'Release B', 'Release C', 'Release D'];
 export const OBJECTIVES = [
   'Contratar',
@@ -25,6 +32,7 @@ export const REGISTRIES = [
   'operations',
   'systems',
   'capabilities',
+  'profiles',
 ] as const;
 export const REGISTRY_LABELS: Record<string, string> = {
   people: 'Pessoas',
@@ -33,6 +41,7 @@ export const REGISTRY_LABELS: Record<string, string> = {
   operations: 'Áreas operacionais',
   systems: 'Sistemas',
   capabilities: 'Capacidades',
+  profiles: 'Perfis',
 };
 export const uid = () => crypto.randomUUID();
 export const clone = <T>(data: T): T => structuredClone(data);
@@ -55,6 +64,9 @@ const stepSchema = z
     name: z.string().min(1, 'Informe o nome da etapa.').max(2000),
     actorIds: z.array(z.string()).optional(),
     channelIds: z.array(z.string()).optional(),
+    actorChannels: z
+      .array(z.object({ actorId: z.string(), channelIds: z.array(z.string()) }).passthrough())
+      .optional(),
     systemIds: z.array(z.string()).optional(),
     capabilityIds: z.array(z.string()).optional(),
     featureIds: z.array(z.string()).optional(),
@@ -85,7 +97,18 @@ const caseSchema = z
     steps: z.array(stepSchema),
   })
   .passthrough();
-const boardSchema = recordSchema.extend({ macroId: z.string().min(1), cases: z.array(caseSchema) });
+const boardSchema = recordSchema.extend({
+  macroId: z.string().min(1),
+  cases: z.array(caseSchema),
+  contextSupport: z
+    .object({
+      channelIds: z.array(z.string()).optional(),
+      operationIds: z.array(z.string()).optional(),
+      note: z.string().max(4000).optional(),
+    })
+    .passthrough()
+    .optional(),
+});
 const featureSchema = z
   .object({
     id: z.string().regex(/^F\d+$/, 'Código de funcionalidade inválido.'),
@@ -104,6 +127,7 @@ export const workspaceSchema = z
     operations: z.array(recordSchema),
     systems: z.array(recordSchema),
     capabilities: z.array(recordSchema),
+    profiles: z.array(recordSchema),
     featureCatalog: z.array(featureSchema).optional(),
   })
   .passthrough()
@@ -118,6 +142,8 @@ export const workspaceSchema = z
       const ids = data[kind].map((item) => item.id);
       if (new Set(ids).size !== ids.length) error('Há identificadores duplicados em ' + kind + '.');
     }
+    if (new Set(data.profiles.map((item) => profileKey(item.name))).size !== data.profiles.length)
+      error('Há perfis com o mesmo nome. Use um nome diferente para cada perfil.');
     const caseIds = new Set<string>();
     for (const board of data.boards) {
       if (!data.macros.some((macro) => macro.id === board.macroId))
@@ -160,6 +186,7 @@ export function newStep(name = 'Nova etapa'): RecordData {
     status: 'Em definição',
     actorIds: [],
     channelIds: [],
+    actorChannels: [],
     systemIds: [],
     operationLinks: [],
     capabilityIds: [],
@@ -180,7 +207,7 @@ export function newCase(board: RecordData, standard = false): RecordData {
     title: standard ? 'Padrão' : 'Novo caso de uso',
     ref: standard ? 'PADRÃO' : '',
     isDefault: standard,
-    profiles: standard ? [...PROFILES] : [PROFILES[0]],
+    profiles: standard ? [...DEFAULT_PROFILES] : [DEFAULT_PROFILES[0]],
     status: 'Em definição',
     need: '',
     trigger: '',
@@ -340,7 +367,7 @@ export function normalizeImported(input: RecordData, template: WorkspaceData): W
     }
   }
   if (output.schema !== 4) throw new Error('Versão de dados não suportada.');
-  for (const kind of REGISTRIES) output[kind] ??= [];
+  for (const kind of REGISTRIES) if (kind !== 'profiles') output[kind] ??= [];
   for (const board of output.boards) {
     board.cases ??= [];
     if (!board.cases.some((item: RecordData) => item.isDefault))
@@ -365,6 +392,7 @@ export function normalizeImported(input: RecordData, template: WorkspaceData): W
       board[key] ??= [];
     board.scope ??= {};
   }
-  output.formatVersion = '19.0';
+  ensureProfiles(output);
+  output.formatVersion = '20.0';
   return validateWorkspace(output);
 }

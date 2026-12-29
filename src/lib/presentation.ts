@@ -6,6 +6,7 @@ export const VISUAL_DEFAULTS: Record<string, { color: string; icon: string }> = 
   systems: { color: '#286b9e', icon: 'server' },
   operations: { color: '#535b68', icon: 'building' },
   capabilities: { color: '#626c7c', icon: 'shield' },
+  profiles: { color: '#535b68', icon: 'users' },
 };
 export const SWATCHES = [
   '#bb4038',
@@ -46,8 +47,11 @@ export const countryName = (value = '') =>
   COUNTRIES.find(([code]) => code === countryCode(value))?.[1] || value || 'País a definir';
 export const validPhoto = (photo: unknown): photo is string =>
   typeof photo === 'string' && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
+// "Legal D-1", "Legal Day One" and variations name the same marker in the source material.
+export const isLegalDayOne = (value: unknown) =>
+  typeof value === 'string' && /^\s*legal\s+d(?:ay)?[\s-]*(?:one|1)\s*$/i.test(value);
 export function canonicalPhase(value = '') {
-  return ['Legal Day One', 'Atual / Day-1', 'Atual + Day-1', 'Atual → Day-1'].includes(value)
+  return isLegalDayOne(value) || ['Atual / Day-1', 'Atual + Day-1', 'Atual → Day-1'].includes(value)
     ? 'Day-1'
     : value;
 }
@@ -76,9 +80,6 @@ export function phaseStyle(value = ''): CSSProperties {
     '--marker-text': p.text,
   } as CSSProperties;
 }
-export const featurePhase = (feature: Record<string, any>, routing: Record<string, any> = {}) =>
-  Object.hasOwn(routing, 'release') ? routing.release : feature.marco_produto;
-
 export const RECORD_ICONS: Record<string, [string, string]> = {
   user: ['Pessoa', '<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>'],
   users: [

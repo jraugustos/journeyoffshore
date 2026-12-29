@@ -1,5 +1,8 @@
 import { type WorkspaceData, type RecordData, defaultCase, coverage } from './domain';
 import { workspaceMatrix } from './features';
+import { caseProfileNames } from './profiles';
+import { channelsFor, unassignedChannels } from './actorChannels';
+import { featureLinks, linkPhases, pendingReleases } from './releases';
 
 const text = (value: any) => String(value ?? '');
 const escape = (value: any) =>
@@ -34,7 +37,7 @@ export function csvExport(state: WorkspaceData, kind: string, matrix: RecordData
         board.name,
         item.ref,
         item.title,
-        item.profiles.join(' / '),
+        caseProfileNames(state, item).join(' / '),
         item.need,
         item.trigger,
         item.result,
@@ -76,17 +79,30 @@ export function csvExport(state: WorkspaceData, kind: string, matrix: RecordData
       'Funcionalidade',
       'Público',
       'Marco original',
-      'Marco revisto',
+      'Marco das etapas',
+      'Etapas vinculadas',
+      'Marco anterior a revisar',
       'Cobertura',
       'RFI',
       'Observação',
     ];
+    const links = featureLinks(state);
+    const pending = pendingReleases(state, matrix);
     rows = matrix.items.map((item: RecordData) => [
       item.id,
       item.funcionalidade,
       item.publico,
       item.marco_produto,
-      state.featureRouting?.[item.id]?.release,
+      linkPhases(links.get(item.id))
+        .map((phase) => phase || 'A definir')
+        .join(' / '),
+      (links.get(item.id) || [])
+        .map((link) => [link.board.name, link.item.title, link.step.name].join(' › '))
+        .join(' | '),
+      pending
+        .filter((row) => row.featureId === item.id)
+        .map((row) => row.release)
+        .join(' / '),
       item.status_vendor,
       item.rfi_ids,
       item.observacao,
@@ -130,6 +146,37 @@ export function htmlExport(state: WorkspaceData, matrix: RecordData) {
     ids
       .map((id) => (state[kind] || []).find((item: RecordData) => item.id === id)?.name || id)
       .join(', ');
+  const actors = (step: RecordData) =>
+    (step.actorIds || [])
+      .map((id: string) => {
+        const channels = channelsFor(step, id);
+        return (
+          names('actors', [id]) +
+          ' (' +
+          (channels?.length ? 'canal: ' + names('channels', channels) : 'canal a definir') +
+          ')'
+        );
+      })
+      .join('; ');
+  const channels = (step: RecordData) => {
+    const loose = unassignedChannels(step);
+    return (step.channelIds || [])
+      .map(
+        (id: string) => names('channels', [id]) + (loose.includes(id) ? ' (ator a definir)' : ''),
+      )
+      .join('; ');
+  };
+  const support = (board: RecordData) => {
+    const value = board.contextSupport || {};
+    const parts = [
+      names('channels', value.channelIds),
+      names('operations', value.operationIds),
+      value.note,
+    ].filter(Boolean);
+    return parts.length
+      ? `<p><strong>Suporte ao cliente:</strong> ${escape(parts.join(' · '))}</p>`
+      : '';
+  };
   const pairs = (record: RecordData, keys: string[]) =>
     keys
       .filter((key) => record[key])
@@ -145,7 +192,7 @@ export function htmlExport(state: WorkspaceData, matrix: RecordData) {
           .filter((board) => board.macroId === macro.id)
           .map(
             (board) =>
-              `<article><h3>${escape(board.name)}</h3><p>${escape(board.summary)}</p>${board.cases.map((item: RecordData) => `<h4>${escape(item.title)}</h4><dl>${pairs(item, ['need', 'trigger', 'result', 'exception'])}</dl><div class="scroll"><table><thead><tr><th>Etapa</th><th>Objetivo</th><th>Ator</th><th>Canal</th><th>Operação</th><th>Sistema</th><th>Capacidades</th><th>Dados</th><th>Atendimento</th><th>Marco</th><th>Funcionalidades</th></tr></thead><tbody>${item.steps.map((step: RecordData) => `<tr>${[step.name, step.objective, names('actors', step.actorIds), names('channels', step.channelIds), (step.operationLinks || []).map((link: RecordData) => names('operations', [link.areaId]) + ': ' + link.role).join('; '), names('systems', step.systemIds), names('capabilities', step.capabilityIds), step.dataNotApplicable ? 'Sem dados adicionais' : (step.dataRequirements || []).map((data: RecordData) => data.name + ' — ' + names(data.providerKind, [data.providerId])).join('; '), step.support, step.release, (step.featureIds || []).map((id: string) => id + ' ' + (matrix.items.find((feature: RecordData) => feature.id === id)?.funcionalidade || '')).join('; ')].map((value) => `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}${[
+              `<article><h3>${escape(board.name)}</h3><p>${escape(board.summary)}</p>${support(board)}${board.cases.map((item: RecordData) => `<h4>${escape(item.title)}</h4><dl>${pairs(item, ['need', 'trigger', 'result', 'exception'])}</dl><div class="scroll"><table><thead><tr><th>Etapa</th><th>Objetivo</th><th>Ator</th><th>Canal</th><th>Operação</th><th>Sistema</th><th>Capacidades</th><th>Dados (fontes)</th><th>Atendimento na etapa</th><th>Marco</th><th>Funcionalidades</th></tr></thead><tbody>${item.steps.map((step: RecordData) => `<tr>${[step.name, step.objective, actors(step), channels(step), (step.operationLinks || []).map((link: RecordData) => names('operations', [link.areaId]) + ': ' + link.role).join('; '), names('systems', step.systemIds), names('capabilities', step.capabilityIds), step.dataNotApplicable ? 'Sem dados adicionais' : (step.dataRequirements || []).map((data: RecordData) => data.name + ' — ' + (names(data.providerKind, [data.providerId]) || 'origem a definir')).join('; '), step.support, step.release, (step.featureIds || []).map((id: string) => id + ' ' + (matrix.items.find((feature: RecordData) => feature.id === id)?.funcionalidade || '')).join('; ')].map((value) => `<td>${escape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('')}${[
                 ['offers', 'Oferta'],
                 ['asis', 'AS-IS'],
                 ['csd', 'CSD'],

@@ -52,6 +52,12 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
     results.push({ name, result: 'passed' });
     console.log('PASS ' + name);
   };
+  // A field popover closes when the page scrolls, so the target must be in place before the click.
+  const openField = async (target) => {
+    await target.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(150);
+    await target.click();
+  };
   let initial, macroId, frontId, beforeStepId;
   try {
     await page.goto(base);
@@ -132,14 +138,18 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'offshore-structure-qa-'));
     await check(
       'Inserção com filtro ativo usa a ordem completa e revela a nova etapa',
       async () => {
-        await page.getByRole('button', { name: 'Alterar marco de Iniciar', exact: true }).click();
+        await openField(
+          page.getByRole('button', { name: 'Alterar marco de Iniciar', exact: true }),
+        );
         await page
           .getByRole('dialog')
           .getByLabel('Marco desta etapa', { exact: true })
           .selectOption('Day-1');
         await page.keyboard.press('Escape');
         await saved();
-        await page.getByRole('button', { name: 'Alterar marco de Concluir', exact: true }).click();
+        await openField(
+          page.getByRole('button', { name: 'Alterar marco de Concluir', exact: true }),
+        );
         await page
           .getByRole('dialog')
           .getByLabel('Marco desta etapa', { exact: true })

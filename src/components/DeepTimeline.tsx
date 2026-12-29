@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ChevronDown, Pencil } from 'lucide-react';
 import { RELEASES, type RecordData, type WorkspaceData } from '@/lib/domain';
-import { deepTimeline } from '@/lib/deepTimeline';
+import { deepTimeline, unclassifiedFeatures } from '@/lib/deepTimeline';
 import { phaseStyle } from '@/lib/presentation';
 import { Phase, People } from './Visuals';
 const positions: Record<string, number> = {
@@ -13,6 +13,48 @@ const positions: Record<string, number> = {
   'Release C': 71.2,
   'Release D': 85.6,
 };
+// Day-1 also groups what the source calls Legal D-1; the count keeps the two distinguishable.
+const phaseSummary = (steps: RecordData[]) => {
+  if (!steps.length) return 'Sem etapas';
+  const legal = steps.filter((step) => step.legal).length;
+  return (
+    steps.length +
+    ' etapa' +
+    (steps.length > 1 ? 's' : '') +
+    (legal ? ' · ' + legal + ' Legal D-1' : '')
+  );
+};
+function UnlinkedFeatures({
+  title,
+  text,
+  features,
+  edit,
+}: {
+  title: string;
+  text: string;
+  features: RecordData[];
+  edit: (id: string) => void;
+}) {
+  return (
+    <details className="oj-unlinked">
+      <summary>
+        <strong>{title}</strong>
+        <span>Fora dos marcos</span>
+      </summary>
+      <p className="oj-help">{text}</p>
+      <div className="lt-features">
+        {features.map((feature) => (
+          <button key={feature.id} className="lt-feature" onClick={() => edit(feature.id)}>
+            <span className="lt-feature-id">{feature.id}</span>
+            <span className="lt-feature-body">
+              <strong>{feature.funcionalidade}</strong>
+            </span>
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
 export default function DeepTimeline({
   state,
   matrix,
@@ -30,11 +72,21 @@ export default function DeepTimeline({
     [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const groups = deepTimeline(state, matrix);
   const rows = groups.flatMap((g) => g.contexts.flatMap((c) => c.rows));
+  // Without a step there is no release, so these only belong to "all" and "A definir".
+  const showUnlinked = filter === 'all' || filter === '';
   const visibleGroups = groups.filter((g) =>
-    g.contexts.some((c) =>
-      c.rows.some((row) => filter === 'all' || row.phases.some((p) => p.phase === filter)),
+    g.contexts.some(
+      (c) =>
+        (showUnlinked && c.unlinked.length) ||
+        c.rows.some((row) => filter === 'all' || row.phases.some((p) => p.phase === filter)),
     ),
   );
+  const hidden =
+    unclassifiedFeatures(state, matrix).length +
+    (showUnlinked
+      ? 0
+      : groups.reduce((n, g) => n + g.contexts.reduce((m, c) => m + c.unlinked.length, 0), 0));
+  const outside = unclassifiedFeatures(state, matrix);
   return (
     <div className="lt-page oj-launch-page oj-deep-timeline">
       <section className="lt-hero">
@@ -113,11 +165,12 @@ export default function DeepTimeline({
               {visibleGroups.map(({ macro, contexts }) => (
                 <section key={macro.id} className="oj-roadmap-macro">
                   <h3>{macro.name}</h3>
-                  {contexts.map(({ board, rows }) => {
+                  {contexts.map(({ board, rows, unlinked }) => {
                     const visible = rows.filter(
                       (row) => filter === 'all' || row.phases.some((p) => p.phase === filter),
                     );
-                    if (!visible.length) return null;
+                    const loose = showUnlinked ? unlinked : [];
+                    if (!visible.length && !loose.length) return null;
                     return (
                       <section key={board.id} className="oj-roadmap-context">
                         <div className="oj-roadmap-context-head">
@@ -169,11 +222,7 @@ export default function DeepTimeline({
                                       }}
                                       title={p.steps.map((s) => s.name).join(', ')}
                                     >
-                                      {p.steps.length
-                                        ? p.steps.length +
-                                          ' etapa' +
-                                          (p.steps.length > 1 ? 's' : '')
-                                        : 'Sem etapas'}
+                                      {phaseSummary(p.steps)}
                                     </span>
                                   ))}
                               </div>
@@ -196,6 +245,12 @@ export default function DeepTimeline({
                                           {step.name}
                                           <Pencil size={14} />
                                         </button>
+                                        {step.legal && <span className="oj-status">Legal D-1</span>}
+                                        {step.sourceRelease && (
+                                          <span className="oj-status">
+                                            Marco registrado: {step.sourceRelease}
+                                          </span>
+                                        )}
                                         {step.objective && <p>{step.objective}</p>}
                                         <div className="lt-features">
                                           {step.features.map((f: RecordData) => (
@@ -222,6 +277,14 @@ export default function DeepTimeline({
                             </div>
                           </details>
                         ))}
+                        {loose.length > 0 && (
+                          <UnlinkedFeatures
+                            title={loose.length + ' sem etapa vinculada'}
+                            text="Estão neste contexto/produto, mas o marco vem da etapa. Vincule a uma etapa para posicionar na timeline."
+                            features={loose}
+                            edit={editFeature}
+                          />
+                        )}
                       </section>
                     );
                   })}
@@ -229,6 +292,24 @@ export default function DeepTimeline({
               ))}
             </div>
           </div>
+        </section>
+      )}
+      {hidden > 0 && (
+        <section className="lt-timeline-card oj-outside">
+          {outside.length > 0 && (
+            <UnlinkedFeatures
+              title={outside.length + ' sem contexto/produto e sem etapa'}
+              text="Abra a funcionalidade, escolha um contexto/produto e vincule a uma etapa."
+              features={outside}
+              edit={editFeature}
+            />
+          )}
+          {hidden > outside.length && (
+            <p className="oj-help">
+              {hidden - outside.length} funcionalidades sem etapa não têm marco e ficam fora deste
+              filtro. Escolha Todos os marcos ou A definir para vê-las.
+            </p>
+          )}
         </section>
       )}
       <p className="oj-context">
