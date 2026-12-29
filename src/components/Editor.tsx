@@ -57,7 +57,14 @@ import SelectRecords from './RecordPicker';
 import { moveFront } from '@/lib/blueprintStructure';
 import { createFeature, editableFeatures } from '@/lib/features';
 import { featureLinks, featureVisibility } from '@/lib/releases';
-import { profileKey, selectableProfiles } from '@/lib/profiles';
+import {
+  PROFILE_USES,
+  profileKey,
+  selectableProfiles,
+  stepProfiles,
+  stepProfileUse,
+  withProfileUse,
+} from '@/lib/profiles';
 import { Phase } from './Visuals';
 
 /** The record to change, creating the optional containers that older data does not have. */
@@ -191,6 +198,53 @@ function StepSupportNotes({ board }: { board?: RecordData }) {
         ))}
       </dl>
     </section>
+  );
+}
+
+function StepProfiles({
+  state,
+  item,
+  step,
+  onChange,
+}: {
+  state: WorkspaceData;
+  item: RecordData;
+  step: RecordData;
+  onChange: (value: RecordData) => void;
+}) {
+  const profiles = stepProfiles(state, item, step);
+  return (
+    <details className="oj-editor-section" open>
+      <summary>Perfis nesta etapa</summary>
+      <p className="oj-help">
+        {profiles.length
+          ? '“Não usa” retira a etapa do percurso do perfil. Sem marcação, a etapa segue o caso de uso e continua visível.'
+          : 'Este caso de uso não tem perfis aplicáveis. Marque-os em Editar caso de uso.'}
+      </p>
+      <div className="oj-profile-uses">
+        {profiles.map((profile) => (
+          <fieldset key={profile.id}>
+            <legend>
+              {profile.name}
+              {profile.status === 'Inativo' && ' (inativo)'}
+            </legend>
+            <div>
+              {['', ...PROFILE_USES].map((use) => (
+                <label key={use}>
+                  <input
+                    type="radio"
+                    name={'profile-' + profile.id}
+                    checked={stepProfileUse(step, profile.id) === use}
+                    onChange={() => onChange(withProfileUse(step, profile.id, use))}
+                  />
+                  <span>{use || 'Sem marcação'}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -662,6 +716,14 @@ export default function Editor({
           </p>
         )}
         {show('objective') && field('objective', 'Objetivo do processo', 'select', OBJECTIVES)}
+        {show('profiles') && (
+          <StepProfiles
+            state={state}
+            item={caseData}
+            step={record}
+            onChange={(value) => update('profileUse', value, true)}
+          />
+        )}
         {show('actor', 'channel') && (
           <details className="oj-editor-section" open>
             <summary>Ator e canal</summary>
@@ -1222,6 +1284,7 @@ export default function Editor({
       objective: 'Objetivo do processo',
       status: 'Status',
       release: 'Marco desta etapa',
+      profiles: 'Perfis nesta etapa',
     };
     const fieldTitle =
       labels[target.section || ''] ||

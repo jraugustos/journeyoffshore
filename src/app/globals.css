@@ -2554,3 +2554,72 @@ body {
 .oj-bp-insert.is-end::before {
   left: calc(100% - 1px);
 }
+/* Profiles served by a step. */
+.oj-step-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.oj-step .oj-profile-tag {
+  white-space: normal !important;
+  text-align: left;
+}
+.oj-step .oj-profile-tag.is-marked {
+  border: 1px solid #d5d8de;
+  background: #eef0f3;
+  color: #3d434d !important;
+}
+.oj-profile-uses {
+  display: grid;
+  gap: 14px;
+}
+.oj-profile-uses fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.oj-profile-uses legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+}
+.oj-profile-uses fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 420px;
+  border: 1px solid #dedee2;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.oj-profile-uses label {
+  position: relative;
+  cursor: pointer;
+}
+.oj-profile-uses label + label {
+  border-left: 1px solid #dedee2;
+}
+.oj-profile-uses input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.oj-profile-uses label span {
+  display: block;
+  padding: 9px 4px;
+  text-align: center;
+  font-size: 12px;
+  color: #616167;
+}
+.oj-profile-uses input:checked + span {
+  background: #25252a;
+  color: white;
+}
+.oj-profile-uses input:focus-visible + span {
+  outline: 2px solid #b65309;
+  outline-offset: -3px;
+}

@@ -18,7 +18,7 @@ export const GUIDE_STEPS: { title: string; text: string; items?: string[][] }[] 
   },
   {
     title: 'Escolha o caso de uso',
-    text: 'O caso padrão é a referência comum da frente. Crie casos específicos para fluxos diferentes e marque os perfis aplicáveis. Os perfis são mantidos em Cadastros e responsáveis.',
+    text: 'O caso padrão é a referência comum da frente. Crie casos específicos para fluxos diferentes e marque os perfis aplicáveis. Em cada etapa, indique quais perfis ela atende e quais não a usam; o filtro Perfil mostra o percurso de cada um. Os perfis são mantidos em Cadastros e responsáveis.',
   },
   {
     title: 'Diga quem faz e por onde',

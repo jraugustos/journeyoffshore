@@ -1,12 +1,19 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
 import { Pencil, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { defaultCase, type RecordData, type WorkspaceData } from '@/lib/domain';
+import { type RecordData, type WorkspaceData } from '@/lib/domain';
 import type { EditorTarget } from './Editor';
 import FieldPopover, { fieldAnchor, fieldPanelId, type FieldAnchor } from './FieldPopover';
 import RecordPicker from './RecordPicker';
 import { stepPhase } from '@/lib/releases';
-import { caseAppliesTo } from '@/lib/profiles';
+import {
+  casesFor,
+  profileName,
+  profileUseSummary,
+  stepProfileUse,
+  stepServes,
+  visibleCase,
+} from '@/lib/profiles';
 import { supportOn } from '@/lib/domain';
 import { useBlueprintScroll } from './useBlueprintScroll';
 
@@ -208,6 +215,9 @@ function InsertControl({
   );
 }
 
+const unusedText = (count: number, profile: string) =>
+  count === 1 ? `1 etapa não usada por ${profile}` : `${count} etapas não usadas por ${profile}`;
+
 export default function Blueprint({
   state,
   matrix,
@@ -254,6 +264,7 @@ export default function Blueprint({
       ?.querySelector(`[data-structure-id="${CSS.escape(id)}"]`)
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeEditor?.type, activeEditor?.id, activeEditor?.boardId, activeEditor?.section]);
+  let unusedSteps = 0;
   const groups = state.macros
     .filter(
       (macro) =>
@@ -269,16 +280,15 @@ export default function Blueprint({
             (statusFilter === 'all' || board.status === statusFilter),
         )
         .map((board) => {
-          const item =
-            board.cases.find((row: RecordData) => row.uid === selectedCases[board.id]) ||
-            defaultCase(board);
-          if (profileFilter !== 'all' && !caseAppliesTo(item, profileFilter)) return null;
-          const filtered = item.steps.filter(
+          const item = visibleCase(board, selectedCases[board.id], profileFilter);
+          const inRelease = item.steps.filter(
             (step: RecordData) =>
               releaseFilter === 'all' ||
               (releaseFilter === 'none' ? !stepPhase(step) : stepPhase(step) === releaseFilter),
           );
-          if (releaseFilter !== 'all' && !filtered.length) return null;
+          const filtered = inRelease.filter((step: RecordData) => stepServes(step, profileFilter));
+          unusedSteps += inRelease.length - filtered.length;
+          if ((releaseFilter !== 'all' || inRelease.length) && !filtered.length) return null;
           return {
             board,
             item,
@@ -315,6 +325,7 @@ export default function Blueprint({
             ? 'Altere os filtros para consultar outras partes do blueprint.'
             : 'Adicione um macroprocesso e organize seus contextos/produtos e etapas.'}
         </p>
+        {unusedSteps > 0 && <p>{unusedText(unusedSteps, profileName(state, profileFilter))}</p>}
         {!state.macros.length && (
           <button className="btn dark" onClick={() => addMacro()}>
             <Plus size={16} /> Adicionar macroprocesso
@@ -325,6 +336,11 @@ export default function Blueprint({
   const flat = groups.flatMap((group) =>
     group.fronts.flatMap((front) => front.steps.map((step) => ({ ...front, step }))),
   );
+  const shown = flat.filter((item) => !item.step.placeholder);
+  const unmarkedSteps =
+    profileFilter === 'all'
+      ? 0
+      : shown.filter((item) => !stepProfileUse(item.step, profileFilter)).length;
   const columns = groups.reduce((count, group) => count + group.count, 0);
   const visibleFronts = groups.flatMap((group) => group.fronts);
   let macroColumn = 2;
@@ -475,7 +491,7 @@ export default function Blueprint({
               </button>
               <RecordPicker
                 label={'Caso de uso de ' + front.board.name}
-                records={front.board.cases.map((item: RecordData) => ({
+                records={casesFor(front.board, profileFilter).map((item: RecordData) => ({
                   id: item.uid,
                   name: item.isDefault ? 'Caso padrão' : item.title,
                 }))}
@@ -543,6 +559,11 @@ export default function Blueprint({
       for (const [index, step] of front.steps.entries()) {
         const column = frontColumn + index;
         const stepIndex = front.item.steps.findIndex((item: RecordData) => item.uid === step.uid);
+        const profileUse = profileUseSummary(state, front.item, step);
+        const profileLabel =
+          profileFilter === 'all'
+            ? profileUse.label
+            : stepProfileUse(step, profileFilter) || 'Sem marcação';
         cells.push(
           <div
             className="bp-cell bp-step-head oj-step oj-structure-cell"
@@ -624,21 +645,43 @@ export default function Blueprint({
                     <Phase value={step.release} />
                   </button>
                 </div>
-                <button
-                  className="v17-purpose-tag"
-                  onClick={(event) =>
-                    edit({
-                      type: 'step',
-                      boardId: front.board.id,
-                      caseId: front.item.uid,
-                      id: step.uid,
-                      section: 'objective',
-                      anchor: fieldAnchor(event.currentTarget),
-                    })
-                  }
-                >
-                  {step.objective || '+ Objetivo'}
-                </button>
+                <div className="oj-step-tags">
+                  <button
+                    className="v17-purpose-tag"
+                    onClick={(event) =>
+                      edit({
+                        type: 'step',
+                        boardId: front.board.id,
+                        caseId: front.item.uid,
+                        id: step.uid,
+                        section: 'objective',
+                        anchor: fieldAnchor(event.currentTarget),
+                      })
+                    }
+                  >
+                    {step.objective || '+ Objetivo'}
+                  </button>
+                  <button
+                    className={
+                      'v17-purpose-tag oj-profile-tag ' +
+                      (profileLabel && profileLabel !== 'Sem marcação' ? 'is-marked' : '')
+                    }
+                    aria-label={`Perfis de ${step.name}: ${profileLabel || 'sem marcação'}`}
+                    title={profileUse.detail}
+                    onClick={(event) =>
+                      edit({
+                        type: 'step',
+                        boardId: front.board.id,
+                        caseId: front.item.uid,
+                        id: step.uid,
+                        section: 'profiles',
+                        anchor: fieldAnchor(event.currentTarget),
+                      })
+                    }
+                  >
+                    {profileLabel || '+ Perfis'}
+                  </button>
+                </div>
               </>
             )}
             {!step.placeholder && index === 0 && startsSection && (
@@ -756,7 +799,15 @@ export default function Blueprint({
     <>
       <div className="bp-scroll-hint">
         <span>{overflows ? 'Role para o lado para percorrer as etapas' : ''}</span>
-        <span>{flat.filter((item) => !item.step.placeholder).length} etapas exibidas</span>
+        <span>
+          {[
+            shown.length + ' etapas exibidas',
+            unmarkedSteps && unmarkedSteps + ' sem marcação de perfil',
+            unusedSteps && unusedText(unusedSteps, profileName(state, profileFilter)),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
       </div>
       <div ref={root} className="oj-bp-frame">
         <div className="oj-bp-head">

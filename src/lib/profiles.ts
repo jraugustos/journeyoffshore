@@ -1,4 +1,4 @@
-import { DEFAULT_PROFILES, type RecordData, type WorkspaceData } from './domain';
+import { DEFAULT_PROFILES, defaultCase, type RecordData, type WorkspaceData } from './domain';
 
 // Links store the profile ID. The four original profiles use their own name as ID, so
 // selections recorded before this registry existed keep resolving without being rewritten.
@@ -15,7 +15,11 @@ function linkedProfiles(state: RecordData) {
       for (const id of Object.keys(offer.eligibility || {})) ids.add(id);
       for (const id of Object.keys(offer.eligibilityNotes || {})) ids.add(id);
     }
-    for (const item of board.cases || []) for (const id of item.profiles || []) ids.add(id);
+    for (const item of board.cases || []) {
+      for (const id of item.profiles || []) ids.add(id);
+      for (const step of item.steps || [])
+        for (const id of Object.keys(step.profileUse || {})) ids.add(id);
+    }
   }
   return ids;
 }
@@ -60,6 +64,65 @@ export const caseProfileNames = (state: WorkspaceData, item: RecordData): string
     ? selectableProfiles(state, item.profiles).map((profile) => profile.id)
     : item.profiles || []
   ).map((id: string) => profileName(state, id));
+
+// A step without a mark for the profile follows its use case, so existing steps stay visible.
+export const PROFILE_USES = ['Atende', 'Não usa'] as const;
+export const stepProfileUse = (step: RecordData, profileId: string): string =>
+  step.profileUse?.[profileId] || '';
+export const stepServes = (step: RecordData, profileId: string) =>
+  stepProfileUse(step, profileId) !== 'Não usa';
+
+/** Profiles a step can mark: those of its use case, or all of them in the default case. */
+export const stepProfiles = (
+  state: WorkspaceData,
+  item: RecordData,
+  step: RecordData,
+): RecordData[] =>
+  item.isDefault
+    ? selectableProfiles(state, Object.keys(step.profileUse || {}))
+    : (state.profiles || []).filter((profile: RecordData) =>
+        (item.profiles || []).includes(profile.id),
+      );
+
+export function withProfileUse(step: RecordData, profileId: string, use: string): RecordData {
+  const { [profileId]: _, ...rest } = step.profileUse || {};
+  return use ? { ...rest, [profileId]: use } : rest;
+}
+
+/** Short text for the step card and, in `detail`, the complete reading of the marks. */
+export function profileUseSummary(state: WorkspaceData, item: RecordData, step: RecordData) {
+  const profiles = stepProfiles(state, item, step);
+  const names = (use: string) =>
+    profiles.filter((row) => stepProfileUse(step, row.id) === use).map((row) => row.name as string);
+  const [served, unused, unmarked] = [...PROFILE_USES, ''].map(names);
+  const short = (label: string, list: string[]) =>
+    label + ': ' + (list.length === 1 ? list[0] : list.length + ' perfis');
+  return {
+    label: unused.length
+      ? short('Não usa', unused)
+      : !served.length
+        ? ''
+        : unmarked.length
+          ? short('Atende', served)
+          : 'Atende todos os perfis',
+    detail: [
+      served.length && 'Atende: ' + served.join(', '),
+      unused.length && 'Não usa: ' + unused.join(', '),
+      unmarked.length && 'Sem marcação: ' + unmarked.join(', '),
+    ]
+      .filter(Boolean)
+      .join('; '),
+  };
+}
+
+export const casesFor = (board: RecordData, profileId: string): RecordData[] =>
+  profileId === 'all'
+    ? board.cases
+    : board.cases.filter((item: RecordData) => caseAppliesTo(item, profileId));
+
+/** The chosen case, or the default one when the choice does not serve the profile. */
+export const visibleCase = (board: RecordData, chosenId?: string, profileId = 'all'): RecordData =>
+  casesFor(board, profileId).find((item) => item.uid === chosenId) || defaultCase(board);
 
 export function uniqueProfileName(state: WorkspaceData, base = 'Novo perfil') {
   const names = new Set((state.profiles || []).map((item: RecordData) => profileKey(item.name)));

@@ -77,6 +77,7 @@ Os campos abaixo ficam no JSONB existente e não exigem migração SQL.
 | Campo | Conteúdo |
 | --- | --- |
 | `profiles[]` | Cadastro de perfis. Os quatro perfis anteriores usam o próprio nome como ID, o que mantém as seleções já gravadas. |
+| `step.profileUse` | Marcação opcional por perfil na etapa: `Atende` ou `Não usa`. Sem marcação, a etapa segue o caso de uso e continua visível. O filtro de perfil oculta somente as etapas `Não usa`. |
 | `step.actorChannels[]` | Associações antigas entre ator e canal. Ficam guardadas, sem uso na interface. |
 | `step.support` | Textos antigos da linha Atendimento. Ficam guardados e aparecem para consulta nas definições de suporte do contexto. |
 | `board.contextSupport` | Suporte ao cliente no contexto/produto: canais, áreas operacionais, orientação e `enabled` (ligado ou desligado). Desligar não apaga o conteúdo. |

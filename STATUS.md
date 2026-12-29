@@ -107,3 +107,7 @@ Marcos anteriores das funcionalidades são levados à etapa quando não há conf
 ## Timeline única — 29/12/2026
 
 “Launch Timeline” passou a se chamar “Timeline”. A Timeline Planejada e o seletor de visões foram removidos; permanece somente a visão derivada da blueprint, antes chamada Timeline Aprofundada. Nenhum dado salvo foi alterado. A referência original (marcos planejados por produto, preparação e inventário) deixou de aparecer na aplicação e continua em `src/data/launch.json` e no HTML original.
+
+## Perfis por etapa — 29/12/2026
+
+Cada etapa indica, por perfil, “Atende”, “Não usa” ou “Sem marcação”. Ao filtrar a blueprint por um perfil, as etapas “Não usa” saem do percurso e a contagem informa quantas saíram e quantas ainda não têm marcação. Etapas existentes ficam sem marcação e continuam visíveis. O caso de uso escolhido é mantido se atender ao perfil; caso contrário, aparece o caso padrão. A exportação HTML inclui as marcações.
