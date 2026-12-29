@@ -70,6 +70,7 @@ const stepSchema = z
     systemIds: z.array(z.string()).optional(),
     capabilityIds: z.array(z.string()).optional(),
     featureIds: z.array(z.string()).optional(),
+    profileUse: z.record(z.string(), z.enum(['Atende', 'Não usa'])).optional(),
     operationLinks: z
       .array(z.object({ areaId: z.string(), role: z.string() }).passthrough())
       .optional(),

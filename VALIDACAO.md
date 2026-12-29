@@ -149,3 +149,7 @@ Não foram exercitados: dados de produção, Safari, Firefox e leitura completa 
 ## Timeline única — 29/12/2026
 
 TypeScript, build de produção e 47 testes de regras passaram. Em Chromium no Linux, com uma base temporária por suíte e dados sintéticos, passaram: crítica (11 cenários), estudo (5), fidelidade (8), aplicação (18) e estrutura (8). As suítes conferem o novo nome, a ausência da Timeline Planejada e do seletor, a paleta, a expansão dos casos, o filtro por marco e o celular em 390 × 844. Não foram exercitados dados de produção, Safari ou Firefox.
+
+## Perfis por etapa — 29/12/2026
+
+TypeScript, build de produção e 49 testes de regras passaram. No Chrome no Linux, com uma base temporária por suíte e dados sintéticos, passaram: crítica (14 cenários), aplicação (19), estrutura (8), estudo (5) e fidelidade (8). Os cenários novos conferem etapas sem marcação, “Atende” e “Não usa”, o filtro, a recarga e a troca de caso de uso conforme o perfil. Não foram exercitados dados de produção, Safari ou Firefox.

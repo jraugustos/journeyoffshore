@@ -295,6 +295,78 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await page.getByText('Corporate renomeado / Perfil direto QA').waitFor();
     });
 
+    await check('Filtro de perfil mostra o percurso marcado nas etapas', async () => {
+      await sidebar('Visão geral');
+      await nav('Limpar filtros');
+      const cells = page.locator('.oj-step'),
+        filter = page.locator('.bp-toolbar').getByLabel('Perfil');
+      const everyone = await cells.count();
+      await filter.selectOption({ label: 'US Person' });
+      assert.equal(await cells.count(), everyone);
+      await front('Checking|^Banking');
+      const steps = standard((await state()).data).steps;
+      const tag = (step) => page.getByRole('button', { name: 'Perfis de ' + step.name + ':' });
+      assert.equal(await cells.count(), steps.length);
+      assert.equal(await tag(steps[0]).innerText(), 'Sem marcação');
+      await openField(tag(steps[0]));
+      const choose = (profile, use) =>
+        popup.getByRole('group', { name: profile }).getByText(use, { exact: true }).click();
+      await choose('US Person', 'Atende');
+      await saved();
+      await shot('step-profiles-popover');
+      await page.keyboard.press('Escape');
+      assert.equal(await tag(steps[0]).innerText(), 'Atende');
+      await openField(tag(steps[1]));
+      await choose('US Person', 'Não usa');
+      await saved();
+      await page.keyboard.press('Escape');
+      assert.equal(await cells.count(), steps.length - 1);
+      assert.equal(await tag(steps[1]).count(), 0);
+      await page.getByText('1 etapa não usada por US Person').waitFor();
+      await shot('step-profiles-filtered');
+      await filter.selectOption({ label: 'Private Onshore' });
+      assert.equal(await cells.count(), steps.length);
+      await filter.selectOption('all');
+      assert.equal(await tag(steps[1]).innerText(), 'Não usa: US Person');
+      await shot('step-profiles-all');
+      await page.reload();
+      await saved();
+      assert.deepEqual(standard((await state()).data).steps[1].profileUse, {
+        'US Person': 'Não usa',
+      });
+    });
+
+    await check('Caso de uso escolhido acompanha o filtro de perfil', async () => {
+      await load((data) => {
+        const board = data.boards.find((row) => row.id === 'banking'),
+          item = structuredClone(standard(data));
+        Object.assign(item, { uid: 'qa-us', title: 'Caso US QA', isDefault: false });
+        item.profiles = ['US Person'];
+        item.steps = [{ ...item.steps[0], uid: 'qa-us-step', name: 'Etapa US QA' }];
+        board.cases.push(item);
+      });
+      await front('Checking|^Banking');
+      const step = page.getByRole('button', { name: 'Etapa US QA', exact: true }),
+        filter = page.locator('.bp-toolbar').getByLabel('Perfil');
+      await page.locator('.oj-product').getByRole('combobox').click();
+      await page.getByRole('radio', { name: 'Caso US QA' }).click();
+      await step.waitFor();
+      await filter.selectOption({ label: 'Private Onshore' });
+      await page.getByRole('heading', { name: 'Blueprint padrão' }).waitFor();
+      assert.equal(await step.count(), 0);
+      await filter.selectOption({ label: 'US Person' });
+      await step.waitFor();
+      await page.getByRole('heading', { name: 'Caso US QA' }).waitFor();
+      await nav('Etapa');
+      await dialog.getByLabel('Etapa do processo').fill('Etapa nova US QA');
+      await close();
+      await page.getByRole('button', { name: 'Etapa nova US QA', exact: true }).waitFor();
+      await load((data) => {
+        const board = data.boards.find((row) => row.id === 'banking');
+        board.cases = board.cases.filter((row) => row.uid !== 'qa-us');
+      });
+    });
+
     await check('TESTE 123 mostra o motivo da ausência e segue o marco da etapa', async () => {
       await load((data) => {
         data.boards.find((board) => board.id === 'banking').name = 'Checking Accounts';

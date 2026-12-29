@@ -229,7 +229,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF25 | P1 | Manter ações com descrição, critério de conclusão, responsável, prazo, prioridade, marco, status e origem. |
 | RF26 | P1 | Calcular cobertura pelos dados do caso padrão e pelas frentes no ciclo. A interface explica os critérios e o denominador. |
 | RF27 | P1 | Permitir validação manual dos cinco blocos, independente da cobertura automática. |
-| RF28 | P1 | Filtrar blueprint por macroprocesso, perfil, marco e status sem modificar os dados da sessão. |
+| RF28 | P1 | Filtrar blueprint por macroprocesso, perfil, marco e status sem modificar os dados da sessão. O filtro de perfil retira as etapas marcadas como “Não usa” para ele e identifica as que ainda não têm marcação. |
 | RF29 | P1 | Exibir a timeline e permitir navegar para a frente e as funcionalidades relacionadas. Ordem de lançamento não representa prioridade de discussão. |
 | RF30 | P1 | Manter cadastros de pessoas, atores, canais, áreas, sistemas e capacidades; permitir referências a registros inativos quando já utilizados. |
 | RF31 | P1 | Exportar casos, CSD, decisões e acompanhamento em CSV, com acentos e proteção contra interpretação de texto como fórmula. |
@@ -318,7 +318,7 @@ Uma funcionalidade pode ter marco original e os marcos das etapas em que partici
 | Macroprocesso | `id`, `name`, `short`, `status`, `ownerIds`, `boards` | Agrupa frentes e referencia pessoas |
 | Frente | `id`, `macroId`, `name`, `status`, `scope`, `ownerIds`, `blueprintProgress`, `progress` | Contém casos, ofertas, AS-IS, CSD, decisões e ações |
 | Caso | `uid`, `boardId`, `macroId`, `title`, `ref`, `isDefault`, `profiles`, `need`, `trigger`, `result`, `exception`, `steps` | Pertence a uma frente e contém etapas |
-| Etapa | `uid`, `name`, `objective`, `status`, `release`, `actorIds`, `channelIds`, `systemIds`, `operationLinks`, `capabilityIds`, `featureIds` | Referencia cadastros, funcionalidades e dados necessários |
+| Etapa | `uid`, `name`, `objective`, `status`, `release`, `actorIds`, `channelIds`, `systemIds`, `operationLinks`, `capabilityIds`, `featureIds`, `profileUse` | Referencia cadastros, funcionalidades e dados necessários |
 | Dado necessário | `uid`, `name`, `providerKind`, `providerId`, `note` | Pertence à etapa e referencia sistema ou capacidade |
 | Cadastro | `id`, `name`, `description`, `status`, `color`, `icon` | Tipos: pessoas, atores, canais, operação, sistemas e capacidades |
 | Responsabilidade | `uid`, `capabilityId`, `context`, `personIds`, `role` | Liga capacidade e pessoas a uma frente ou macroprocesso |

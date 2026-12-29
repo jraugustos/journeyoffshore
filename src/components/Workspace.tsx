@@ -32,7 +32,13 @@ import AccessForm from './AccessForm';
 import Timeline from './Timeline';
 import { Avatar, People, Country, RecordTag } from './Visuals';
 import { VISUAL_DEFAULTS } from '@/lib/presentation';
-import { caseProfileNames, selectableProfiles, uniqueProfileName } from '@/lib/profiles';
+import {
+  caseProfileNames,
+  casesFor,
+  selectableProfiles,
+  uniqueProfileName,
+  visibleCase,
+} from '@/lib/profiles';
 import FeatureCatalog, { EMPTY_FILTERS } from './FeatureCatalog';
 import Guide, { GuideEntry } from './Guide';
 import {
@@ -116,8 +122,7 @@ export default function Workspace() {
     data.boards.find((item) => item.id === frontId) ||
     data.boards[0] ||
     newFront(data.macros[0]?.id || '');
-  const selectedCase =
-    board.cases.find((item: RecordData) => item.uid === cases[board.id]) || defaultCase(board);
+  const selectedCase = visibleCase(board, cases[board.id], profileFilter);
   const mutate = api.change;
   const navigate = (next: Page) => {
     setPage(next);
@@ -176,6 +181,7 @@ export default function Workspace() {
       .map((profile) => profile.id);
     mutate((draft) => draft.boards.find((front) => front.id === board.id)!.cases.push(item), true);
     setCases((current) => ({ ...current, [board.id]: item.uid }));
+    revealStructure();
     setEditor({ type: 'case', boardId: board.id, caseId: item.uid });
   }
   function addStep(boardId: string, caseId: string, beforeId?: string) {
@@ -184,6 +190,7 @@ export default function Workspace() {
       id = insertStep(draft, boardId, caseId, beforeId).uid;
     }, true);
     revealStructure();
+    setCases((current) => ({ ...current, [boardId]: caseId }));
     setEditor({ type: 'step', boardId, caseId, id });
   }
   function moveStep(boardId: string, caseId: string, id: string, direction: number) {
@@ -316,7 +323,7 @@ export default function Workspace() {
         {page === 'board' && (
           <RecordPicker
             label="Caso de uso"
-            records={board.cases.map((item: RecordData) => ({
+            records={casesFor(board, profileFilter).map((item: RecordData) => ({
               id: item.uid,
               name: item.isDefault ? 'Caso padrão' : item.title,
             }))}
