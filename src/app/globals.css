@@ -422,14 +422,18 @@ body {
   min-width: 23px;
   padding: 3px;
 }
-.oj-step .bp-step-count {
-  gap: 7px;
+/* Top to bottom: when (release and priority), what (name and objective) and for whom (profiles).
+   What is still to be filled in is lighter. */
+.oj-step-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  margin-bottom: 9px;
 }
-.oj-step .oj-step-order {
-  margin-left: auto;
+.oj-step > .oj-step-name {
+  margin-bottom: 0;
 }
-/* Each fact of the step has its own shape: the release is the only colored tag, the status has a
-   dot, and objective and profiles have an icon. What is still to be filled in is lighter. */
 .oj-step-release {
   min-width: 0;
   padding: 0;
@@ -442,9 +446,7 @@ body {
 .oj-step-facts {
   display: grid;
   justify-items: start;
-  gap: 1px;
-  margin-top: auto;
-  padding-top: 8px;
+  gap: 7px;
 }
 .oj-step-fact {
   display: flex;
@@ -460,6 +462,12 @@ body {
   line-height: 16px;
   text-align: left;
   overflow-wrap: anywhere;
+}
+.oj-step-fact.is-objective {
+  padding-top: 0;
+  color: #34343a;
+  font-size: 12px;
+  font-weight: 400;
 }
 .oj-step-fact > svg {
   flex-shrink: 0;
@@ -490,7 +498,11 @@ body {
   border-width: 1px;
   border-radius: 1px;
 }
-.oj-step-fact.is-empty {
+.oj-step-fact.is-status {
+  gap: 5px;
+}
+.oj-step-fact.is-empty,
+.oj-step-fact.is-objective.is-empty {
   color: #707079;
   font-weight: 400;
 }

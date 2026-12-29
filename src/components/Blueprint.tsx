@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Target,
   Users,
 } from 'lucide-react';
 import { type RecordData, type WorkspaceData } from '@/lib/domain';
@@ -598,17 +597,6 @@ export default function Blueprint({
             <div className="bp-step-count">
               <span>{String(step.placeholder ? 1 : stepIndex + 1).padStart(2, '0')}</span>
               {!step.placeholder && (
-                <button
-                  type="button"
-                  className="oj-step-release"
-                  aria-label={'Alterar marco de ' + step.name}
-                  title="Marco de lançamento"
-                  onClick={editStep('release')}
-                >
-                  {step.release ? <Phase value={step.release} /> : 'Definir marco'}
-                </button>
-              )}
-              {!step.placeholder && (
                 <span className="oj-step-order">
                   <button
                     className="oj-icon"
@@ -629,8 +617,32 @@ export default function Blueprint({
                 </span>
               )}
             </div>
+            {!step.placeholder && (
+              <div className="oj-step-time">
+                <button
+                  type="button"
+                  className="oj-step-release"
+                  aria-label={'Alterar marco de ' + step.name}
+                  title="Marco de lançamento"
+                  onClick={editStep('release')}
+                >
+                  {step.release ? <Phase value={step.release} /> : 'Definir marco'}
+                </button>
+                <button
+                  type="button"
+                  className={'oj-step-fact is-status ' + statusTone(step.status)}
+                  aria-label={'Alterar status de ' + step.name}
+                  title="Status"
+                  onClick={editStep('status')}
+                >
+                  <i aria-hidden="true" />
+                  <span>{step.status || 'Em definição'}</span>
+                </button>
+              </div>
+            )}
             <button
               type="button"
+              className="oj-step-name"
               onClick={() =>
                 step.placeholder
                   ? addStep(front.board.id, front.item.uid)
@@ -648,22 +660,11 @@ export default function Blueprint({
               <div className="oj-step-facts">
                 <button
                   type="button"
-                  className={'oj-step-fact is-status ' + statusTone(step.status)}
-                  aria-label={'Alterar status de ' + step.name}
-                  title="Status"
-                  onClick={editStep('status')}
-                >
-                  <i aria-hidden="true" />
-                  <span>{step.status || 'Em definição'}</span>
-                </button>
-                <button
-                  type="button"
-                  className={'oj-step-fact ' + (step.objective ? '' : 'is-empty')}
+                  className={'oj-step-fact is-objective ' + (step.objective ? '' : 'is-empty')}
                   aria-label={`Objetivo de ${step.name}: ${step.objective || 'a definir'}`}
                   title="Objetivo do processo"
                   onClick={editStep('objective')}
                 >
-                  <Target size={13} aria-hidden="true" />
                   <span>{step.objective || 'Definir objetivo'}</span>
                 </button>
                 <button
