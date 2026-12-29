@@ -94,87 +94,6 @@ export default function FrontBlocks({
         )}
       </section>
     );
-  if (block === 'actions') {
-    const rows = board.actionPlan || [];
-    return (
-      <section className="canvas-card action-plan-section">
-        {heading('Plano de ação', 'actionPlan', '+ Nova ação')}
-        <div className="plan-summary">
-          <Status
-            value={
-              rows.filter((r: RecordData) => !['Concluída', 'Cancelada'].includes(r.status))
-                .length + ' em aberto'
-            }
-          />
-          <Status
-            value={
-              rows.filter((r: RecordData) => r.status === 'Em andamento').length + ' em andamento'
-            }
-          />
-          <Status
-            value={rows.filter((r: RecordData) => r.status === 'Concluída').length + ' concluídas'}
-          />
-        </div>
-        <div className="action-list">
-          {rows.map((item: RecordData) => (
-            <article
-              key={item.uid}
-              className={'action-item ' + (item.status === 'Concluída' ? 'completed' : '')}
-            >
-              <div className="action-top">
-                <div className="action-check">
-                  <input
-                    type="checkbox"
-                    checked={item.status === 'Concluída'}
-                    aria-label={'Concluir ação ' + item.title}
-                    onChange={(e) =>
-                      update(
-                        'actionPlan',
-                        item.uid,
-                        'status',
-                        e.target.checked ? 'Concluída' : 'Não iniciada',
-                      )
-                    }
-                  />
-                </div>
-                <div className="action-content">
-                  <div className="tags">
-                    <Status value={item.status} />
-                    <Status value={item.priority} />
-                    <Phase value={item.horizon} />
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.detail || 'A detalhar'}</p>
-                  <dl className="oj-action-meta">
-                    <dt>Responsável</dt>
-                    <dd>{item.owner || 'A definir'}</dd>
-                    <dt>Prazo</dt>
-                    <dd>{item.deadline || 'A definir'}</dd>
-                    <dt>Critério de conclusão</dt>
-                    <dd>{item.acceptance || 'A definir'}</dd>
-                    {item.dependency && (
-                      <>
-                        <dt>Dependência</dt>
-                        <dd>{item.dependency}</dd>
-                      </>
-                    )}
-                    {item.source && (
-                      <>
-                        <dt>Origem</dt>
-                        <dd>{item.source}</dd>
-                      </>
-                    )}
-                  </dl>
-                  {actions('actionPlan', item)}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        {!rows.length && <p className="oj-empty-panel">Nenhuma ação registrada.</p>}
-      </section>
-    );
-  }
   const csd = board.csd || [],
     decisions = board.decisions || [],
     questions = csd.filter(
@@ -329,23 +248,7 @@ export default function FrontBlocks({
                   <td>{item.owner || 'Sem responsável'}</td>
                   <td>{item.deadline || 'A definir'}</td>
                   <td>{item.priority || 'Média'}</td>
-                  <td>
-                    {actions('csd', item)}
-                    <button
-                      className="btn tiny"
-                      onClick={() =>
-                        add('actionPlan', {
-                          title: item.action || 'Resolver: ' + item.title,
-                          detail: item.detail,
-                          owner: item.owner,
-                          deadline: item.deadline,
-                          source: 'CSD: ' + item.title,
-                        })
-                      }
-                    >
-                      Criar ação
-                    </button>
-                  </td>
+                  <td>{actions('csd', item)}</td>
                 </tr>
               ))}
             </tbody>

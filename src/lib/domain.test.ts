@@ -143,6 +143,18 @@ describe('Cobertura e exportação', () => {
     expect(csv).toContain("'=HYPERLINK");
     expect(csv).toContain('Prospecção');
   });
+  it('retira o plano de ação da consulta e preserva o conteúdo registrado nos dados', () => {
+    const state = initial(),
+      board = state.boards[0];
+    board.actionPlan = [{ uid: 'acao-1', title: 'Ação já registrada', status: 'Aberta' }];
+    board.scope = { ...board.scope, problem: 'Problema já escrito', within: 'Recorte já escrito' };
+    const [sections, backup] = htmlExport(state, matrix).split('id="workspace-data">');
+    expect(sections).not.toContain('Ação já registrada');
+    expect(backup).toContain('Ação já registrada');
+    const restored = normalizeImported(JSON.parse(JSON.stringify(state)), initial()).boards[0];
+    expect(restored.actionPlan).toEqual(board.actionPlan);
+    expect(restored.scope).toEqual(board.scope);
+  });
   it('escapa textos e inclui a base completa no HTML de consulta', () => {
     const state = initial();
     state.boards[0].cases[0].need = '</script><script>injected()</script>';

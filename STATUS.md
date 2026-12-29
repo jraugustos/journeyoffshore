@@ -58,7 +58,7 @@ A publicação inicial na Vercel está concluída. O uso da equipe deve ocorrer 
 
 ## Revisão das abas e responsabilidades
 
-As abas das frentes recuperam a organização do HTML: oferta na sequência solicitada, AS-IS em etapas ordenáveis, CSD em colunas com tabela de dúvidas e decisões e plano de ação com metadados e conclusão. Cards de funcionalidades possuem borda discreta. Seletores mostram chips ativos e permitem cadastro rápido com vínculo imediato.
+As abas das frentes recuperam a organização do HTML: oferta na sequência solicitada, AS-IS em etapas ordenáveis, CSD em colunas com tabela de dúvidas e decisões. Cards de funcionalidades possuem borda discreta. Seletores mostram chips ativos e permitem cadastro rápido com vínculo imediato.
 
 Responsáveis pertencem ao contexto/produto. Uma capacidade pode ter responsáveis de referência e atribuições específicas em cada contexto. Atribuições antigas em macroprocessos permanecem nos dados, sem herança automática para novos contextos.
 
