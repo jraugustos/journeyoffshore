@@ -226,6 +226,15 @@ if (!base || !password) throw Error('Use uma instância isolada.');
           head = await box('.oj-bp-head'),
           bar = await box('.oj-bp-bar');
         assert.ok(Math.abs(head.top - top.bottom) <= 1, width + ': topo solto');
+        const rows = await box('.oj-bp-head-scroll');
+        assert.equal(Math.round(rows.top - head.top), 12, width + ': linhas coladas no topo');
+        assert.ok(
+          await page.evaluate(
+            ({ x, y }) => document.elementFromPoint(x, y).matches('.oj-bp-head'),
+            { x: rows.left + rows.width / 2, y: rows.top - 6 },
+          ),
+          width + ': conteúdo aparece na margem',
+        );
         assert.ok(bar.top > head.bottom && bar.bottom <= 845, width + ': barra fora da tela');
         await page.getByRole('button', { name: 'Ver próximas etapas' }).click();
         await page.waitForTimeout(900);

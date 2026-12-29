@@ -2386,6 +2386,9 @@ body {
   position: sticky;
   top: var(--oj-topbar, 70px);
   z-index: 12;
+  /* Gap below the top bar while fixed. It is opaque, so the steps never show through it. */
+  margin-top: -8px;
+  padding-top: 12px;
   background: #fff;
 }
 .oj-bp-head-scroll {
@@ -2414,7 +2417,7 @@ body {
 .oj-blueprint-scroll .bp-cell,
 .oj-blueprint-scroll button,
 .oj-blueprint-scroll summary {
-  scroll-margin-block: 240px 50px;
+  scroll-margin-block: 252px 50px;
 }
 .oj-lane:nth-child(even):not(:hover) {
   background: #fff;
