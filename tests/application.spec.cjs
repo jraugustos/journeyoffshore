@@ -340,6 +340,62 @@ const check = async (name, action) => {
         ),
       );
     });
+    await check('Header da frente alinhado e responsabilidades junto das etapas', async () => {
+      await page
+        .locator('.bp-nav-children')
+        .getByRole('button', { name: /Onboarding/ })
+        .click();
+      const boxes = () =>
+        page
+          .locator('.board-meta > *')
+          .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+      const row = await boxes();
+      assert.equal(row.length, 3);
+      assert.equal(new Set(row.map((box) => box.height)).size, 1);
+      assert.equal(new Set(row.map((box) => box.top)).size, 1);
+      const section = page.locator('.oj-context-responsibilities');
+      assert.deepEqual(
+        (await page.locator('.oj-record-section h2').allTextContents()).slice(0, 3),
+        [
+          'Casos de uso da frente',
+          'Etapas deste caso',
+          'Responsabilidades por capacidade neste contexto',
+        ],
+      );
+      const before = (await state()).data.responsibilities.length;
+      await openField(section.getByRole('button', { name: 'Responsabilidade', exact: true }));
+      await page.locator('.oj-field-popover').getByRole('radio').last().click();
+      await page
+        .getByRole('dialog')
+        .getByLabel('Papel ou responsabilidade')
+        .fill('Papel neste contexto');
+      await saved();
+      await close();
+      await section.getByText('Papel neste contexto').waitFor();
+      assert.equal((await state()).data.responsibilities.length, before + 1);
+      const front = (await state()).data.boards.find((item) => item.id === 'onboarding');
+      const owner = (await state()).data.people[0].id;
+      const change = structuredClone(await state());
+      change.data.boards.find((item) => item.id === front.id).ownerIds = [owner];
+      const response = await api.post(base + '/api/import', {
+        headers,
+        data: { revision: change.revision, data: change.data },
+      });
+      assert.equal(response.status(), 200);
+      await page.reload();
+      await saved();
+      await page
+        .locator('.bp-nav-children')
+        .getByRole('button', { name: /Onboarding/ })
+        .click();
+      const filled = await boxes();
+      assert.equal(new Set(filled.map((box) => box.height)).size, 1);
+      await page.screenshot({ path: path.join(output, 'front.png'), fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.screenshot({ path: path.join(output, 'front-mobile.png'), fullPage: true });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    });
     await check(
       'Decisão final exige responsável e justificativa e gera histórico no servidor',
       async () => {

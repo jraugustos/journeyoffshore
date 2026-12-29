@@ -525,6 +525,9 @@ export default function Workspace() {
   } else if (page === 'board') {
     const progress = coverage(board, data),
       macro = data.macros.find((item) => item.id === board.macroId)!;
+    const contextResponsibilities = (data.responsibilities || []).filter(
+      (r: RecordData) => r.context === 'board:' + board.id,
+    );
     const currentBlock = BLOCKS.find((item) => item[0] === block) || BLOCKS[0];
     const validation =
       block === 'blueprint' ? board.blueprintProgress || 0 : board.progress?.[currentBlock[2]] || 0;
@@ -568,24 +571,17 @@ export default function Workspace() {
                     })
                   }
                 >
-                  Responsáveis: <People people={data.people} ids={board.ownerIds?.slice(0, 2)} />
+                  <span className="oj-meta-label">Responsáveis</span>
+                  <People people={data.people} ids={board.ownerIds?.slice(0, 2)} />
                   {board.ownerIds?.length > 2 && <span>+{board.ownerIds.length - 2}</span>}
                   <ChevronDown size={14} />
                 </button>
                 <button
-                  className="btn tiny"
+                  className="btn"
                   onClick={() => setEditor({ type: 'front', boardId: board.id })}
                 >
                   <Pencil size={14} />
                   Editar frente
-                </button>
-                <button
-                  className="btn tiny"
-                  aria-haspopup="dialog"
-                  aria-expanded={!!capabilityAnchor}
-                  onClick={(event) => setCapabilityAnchor(fieldAnchor(event.currentTarget))}
-                >
-                  Responsáveis por capacidade
                 </button>
               </div>
             </div>
@@ -628,40 +624,6 @@ export default function Workspace() {
             <option value={2}>Validado</option>
           </select>
         </label>
-        {(data.responsibilities || []).some(
-          (r: RecordData) => r.context === 'board:' + board.id,
-        ) && (
-          <section className="oj-context-responsibilities">
-            <h3>Responsabilidades por capacidade neste contexto</h3>
-            {(data.responsibilities || [])
-              .filter((r: RecordData) => r.context === 'board:' + board.id)
-              .map((r: RecordData) => (
-                <div className="oj-simple-row" key={r.uid}>
-                  <div>
-                    <strong>
-                      {data.capabilities.find((c: RecordData) => c.id === r.capabilityId)?.name ||
-                        'Capacidade a definir'}
-                    </strong>
-                    <People people={data.people} ids={r.personIds} />
-                    <small>{r.role}</small>
-                  </div>
-                  <button
-                    className="btn tiny"
-                    onClick={() => setEditor({ type: 'assignment', id: r.uid })}
-                  >
-                    Editar responsáveis
-                  </button>
-                  <button
-                    className="oj-icon oj-danger"
-                    aria-label="Excluir vínculo"
-                    onClick={() => removeAssignment(r.uid)}
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              ))}
-          </section>
-        )}
         {block === 'blueprint' ? (
           <>
             {guideEntry}
@@ -781,6 +743,53 @@ export default function Workspace() {
                 </div>
               ))}
             </div>
+            <section className="oj-record-section oj-context-responsibilities">
+              <div className="oj-section-heading">
+                <h2>Responsabilidades por capacidade neste contexto</h2>
+                <button
+                  className="btn"
+                  aria-haspopup="dialog"
+                  aria-expanded={!!capabilityAnchor}
+                  onClick={(event) => setCapabilityAnchor(fieldAnchor(event.currentTarget))}
+                >
+                  <Plus size={15} />
+                  Responsabilidade
+                </button>
+              </div>
+              {!contextResponsibilities.length && (
+                <p className="oj-empty-panel">
+                  Nenhuma responsabilidade definida. Valem os responsáveis de cada capacidade.
+                </p>
+              )}
+              {contextResponsibilities.map((r: RecordData) => {
+                const capability =
+                  data.capabilities.find((c: RecordData) => c.id === r.capabilityId)?.name ||
+                  'Capacidade a definir';
+                return (
+                  <div className="oj-simple-row" key={r.uid}>
+                    <div>
+                      <strong>{capability}</strong>
+                      <People people={data.people} ids={r.personIds} />
+                      <small>{r.role}</small>
+                    </div>
+                    <button
+                      className="btn tiny"
+                      aria-label={'Editar responsabilidade de ' + capability}
+                      onClick={() => setEditor({ type: 'assignment', id: r.uid })}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      className="oj-icon"
+                      aria-label={'Excluir responsabilidade de ' + capability}
+                      onClick={() => removeAssignment(r.uid)}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                );
+              })}
+            </section>
           </>
         ) : block === 'scope' ? (
           <>
