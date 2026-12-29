@@ -135,7 +135,7 @@ Na matriz, 79 itens têm natureza “RFI + proposta de UX” e 6 são “Hipóte
 | Macroetapas | Organizar os agrupamentos representados pelos cards pretos | Adicionar, editar nome, posição e status, vincular frentes e excluir com confirmação do impacto |
 | Frente | Trabalhar um recorte específico | Blueprint, oferta e recorte, AS-IS, CSD e decisões |
 | Acompanhamento | Ler avanço e responsabilidade | Cobertura, validações, casos específicos, dúvidas e ações |
-| Timeline | Consultar a sequência dos casos de uso por marco | A definir, Day-1, Releases A a D, contextos/produtos, casos, etapas e funcionalidades |
+| Timeline | Consultar a sequência dos casos de uso por marco | A definir, Day-1, Releases A a D, tarefas/objetivos, casos, etapas e funcionalidades |
 | Funcionalidades | Consultar a matriz e sua classificação | Busca, filtros, detalhes, RFI, cobertura e vínculo com a frente |
 | Cadastros e responsáveis | Manter vocabulário compartilhado | Pessoas, atores, canais, operação, sistemas, capacidades e vínculos |
 | Arquivos e exportações | Salvar e transportar o trabalho | JSON, HTML preenchido, CSV e impressão |
@@ -156,7 +156,7 @@ A base persistente da nova aplicação será o banco de dados. A importação de
 ### Criar e editar macroetapas
 
 1. Após o acesso por senha, acionar a criação de uma macroetapa.
-2. Definir seu nome e os atributos de organização adotados no modelo, incluindo ordem e status. Responsáveis são definidos por contexto/produto e capacidade.
+2. Definir seu nome e os atributos de organização adotados no modelo, incluindo ordem e status. Responsáveis são definidos por tarefa/objetivo e capacidade.
 3. Adicionar frentes ou associar frentes existentes ao agrupamento.
 4. Editar o card preto para atualizar a macroetapa, preservando seu identificador e os conteúdos associados.
 5. Refletir a alteração no blueprint, na navegação e no acompanhamento a partir dos mesmos registros do banco.
@@ -208,7 +208,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF04 | P0 | Exportar JSON completo mediante acesso autenticado. Todos os registros da sessão, históricos, classificações e arquivos internos são incluídos. |
 | RF05 | P1 | Oferecer exportações e relatórios compatíveis com o controle de acesso. JSON completo, CSV e HTML de consulta são os formatos adotados; dados do workspace não podem ser obtidos por rotas públicas de exportação. |
 | RF06 | P1 | Manter dados da sessão com título, data, facilitador, participantes e objetivo. Campos vazios continuam vazios, sem preenchimento presumido. |
-| RF07 | P1 | Manter macroetapas e frentes com nome e status editáveis; responsáveis pertencem às frentes (contextos/produtos). Alterar prioridade ou desativar não exclui dados. A criação de macroetapas é detalhada em RF37. |
+| RF07 | P1 | Manter macroetapas e frentes com nome e status editáveis; responsáveis pertencem às frentes (tarefas/objetivos). Alterar prioridade ou desativar não exclui dados. A criação de macroetapas é detalhada em RF37. |
 | RF08 | P0 | Manter um caso padrão por frente. A visão geral e a tela da frente usam o mesmo objeto como origem das etapas. |
 | RF09 | P1 | Criar e editar casos específicos com perfis, necessidade, gatilho, resultado e exceção. Eles continuam disponíveis após recarga e exportação. |
 | RF10 | P1 | Copiar etapas com novos IDs, preservando referência à origem. Editar a cópia não altera o caso original. |
@@ -275,7 +275,7 @@ Contas individuais e permissões por papel permanecem uma decisão separada. O r
 
 ### Blueprint e cobertura
 
-Cada etapa possui seis dimensões do desenho: ator, canal, operação, sistema, capacidades e dados. O suporte ao cliente fica no contexto/produto e não entra na cobertura. O objetivo do processo é uma classificação adicional. A cobertura da versão atual considera sete verificações:
+Cada etapa possui seis dimensões do desenho: ator, canal, operação, sistema, capacidades e dados. O suporte ao cliente fica na tarefa/objetivo e não entra na cobertura. O objetivo do processo é uma classificação adicional. A cobertura da versão atual considera sete verificações:
 
 | Verificação | Condição de preenchimento |
 | --- | --- |
@@ -555,7 +555,7 @@ O anexo a seguir inventaria as funcionalidades do material recebido. Nome, ID e 
 2. AS-IS deve ser uma lista numerada de etapas, editável e reordenável, com onde acontece, quem faz, referência e fonte.
 3. CSD mantém as colunas Certezas/Suposições/Dúvidas, quadro de decisões, tabela de dúvidas, filtros e histórico. O plano de ação saiu da interface e das exportações CSV e HTML em 29/12/2026; as ações já registradas permanecem no banco e no JSON.
 4. Seletores exibem as escolhas como itens ativos removíveis, com busca e cadastro rápido sem abandonar o editor. O cadastro e o vínculo são persistidos juntos.
-5. Responsáveis pelo contexto/produto coordenam o recorte. Responsáveis por capacidade respondem pela especialidade naquele contexto. Responsáveis de referência de uma capacidade são o padrão quando não há atribuição específica; uma atribuição específica, inclusive vazia, prevalece. A mesma capacidade pode ter responsáveis diferentes por contexto.
+5. Responsáveis pela tarefa/objetivo coordenam o recorte. Responsáveis por capacidade respondem pela especialidade naquele contexto. Responsáveis de referência de uma capacidade são o padrão quando não há atribuição específica; uma atribuição específica, inclusive vazia, prevalece. A mesma capacidade pode ter responsáveis diferentes por contexto.
 6. Exclusão de macroprocesso remove os contextos associados; exclusão de contexto remove seus dados aninhados; exclusão de etapa afeta somente o caso selecionado. Exigir confirmação e informar a abrangência. Preservar o conteúdo removido e os vínculos em `deletedItems` no JSON, limpar referências operacionais e manter as funcionalidades no catálogo. Permitir excluir o último item e reconstruir o projeto vazio.
 7. Cards de funcionalidades devem ter bordas discretas, mantendo cores e marcadores de horizonte.
 
@@ -572,6 +572,6 @@ Header: legenda “DeNovo Banco · Mapeamento”, controle de recolher/expandir 
 1. As orientações do blueprint são um guia opcional em sete passos, com progresso, avançar, voltar e sair, disponível na visão geral e nas frentes.
 2. Cada ator da etapa mostra os próprios canais. Associações antigas ambíguas ficam como “A definir”.
 3. Dados registra a informação ou fonte em nível macro, não listas de atributos. Conteúdos detalhados existentes são preservados.
-4. O suporte ao cliente pertence ao contexto/produto e não substitui os atores da etapa.
+4. O suporte ao cliente pertence à tarefa/objetivo e não substitui os atores da etapa.
 5. Perfis e Funcionalidades são administrados em Cadastros e responsáveis.
 6. Capacidade ou etapa, tipos de conta e os demais pontos sem definição estão em [Decisões pendentes](docs/DECISOES-PENDENTES.md).

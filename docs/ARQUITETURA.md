@@ -78,9 +78,10 @@ Os campos abaixo ficam no JSONB existente e não exigem migração SQL.
 | --- | --- |
 | `profiles[]` | Cadastro de perfis. Os quatro perfis anteriores usam o próprio nome como ID, o que mantém as seleções já gravadas. |
 | `step.profileUse` | Marcação opcional por perfil na etapa: `Atende` ou `Não usa`. Sem marcação, a etapa segue o caso de uso e continua visível. O filtro de perfil oculta somente as etapas `Não usa`. |
+| `step.offerId` | Produto / serviço da etapa: um `uid` de `board.offers[]`, os mesmos registros de Oferta e recorte. Etapas vizinhas com o mesmo valor formam uma faixa no blueprint; a faixa é calculada na leitura. Sem valor, a etapa aparece como a definir. Excluir o produto retira o vínculo e mantém as etapas. |
 | `step.actorChannels[]` | Associações antigas entre ator e canal. Ficam guardadas, sem uso na interface. |
-| `step.support` | Textos antigos da linha Atendimento. Ficam guardados e aparecem para consulta nas definições de suporte do contexto. |
-| `board.contextSupport` | Suporte ao cliente no contexto/produto: canais, áreas operacionais, orientação e `enabled` (ligado ou desligado). Desligar não apaga o conteúdo. |
+| `step.support` | Textos antigos da linha Atendimento. Ficam guardados e aparecem para consulta nas definições de suporte da tarefa / objetivo. |
+| `board.contextSupport` | Suporte ao cliente na tarefa/objetivo: canais, áreas operacionais, orientação e `enabled` (ligado ou desligado). Desligar não apaga o conteúdo. |
 | `featureReleaseArchive[]` | Marco que estava na funcionalidade, com justificativa e situação da revisão. |
 
 `step.release` é a única origem do marco. A funcionalidade mostra os marcos das etapas vinculadas. Funcionalidades classificadas em um contexto, mas sem etapa, aparecem na Timeline fora dos marcos, com o motivo. `src/data/launch.json` guarda o planejamento original por produto somente como referência: a aplicação não o carrega nem o exibe.

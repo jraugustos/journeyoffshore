@@ -166,10 +166,10 @@ const check = async (name, action) => {
       await close();
     });
     await check('Nova frente permanece vinculada ao novo macroprocesso', async () => {
-      await page.getByRole('button', { name: 'Adicionar contexto / produto', exact: true }).click();
+      await page.getByRole('button', { name: 'Adicionar tarefa / objetivo', exact: true }).click();
       await page
         .locator('dialog.oj-dialog')
-        .getByLabel('Nome do contexto / produto')
+        .getByLabel('Nome da tarefa / objetivo')
         .fill('Suporte ao relacionamento');
       await saved();
       await close();
@@ -359,7 +359,7 @@ const check = async (name, action) => {
         [
           'Casos de uso da frente',
           'Etapas deste caso',
-          'Responsabilidades por capacidade neste contexto',
+          'Responsabilidades por capacidade nesta tarefa / objetivo',
         ],
       );
       const before = (await state()).data.responsibilities.length;

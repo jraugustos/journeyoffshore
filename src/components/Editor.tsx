@@ -32,6 +32,8 @@ export type EditorTarget = {
   registry?: string;
   section?: string;
   anchor?: FieldAnchor;
+  /** Steps covered by the product band that opened the editor. */
+  stepIds?: string[];
 };
 export function editorRecord(state: WorkspaceData, target: EditorTarget): RecordData | undefined {
   if (target.type === 'session') return state.session;
@@ -56,6 +58,7 @@ export { default as SelectRecords } from './RecordPicker';
 import SelectRecords from './RecordPicker';
 import { moveFront } from '@/lib/blueprintStructure';
 import { createFeature, editableFeatures } from '@/lib/features';
+import { newOffer, offerTitle, setStepOffer } from '@/lib/offers';
 import { featureLinks, featureVisibility } from '@/lib/releases';
 import {
   PROFILE_USES,
@@ -248,6 +251,88 @@ function StepProfiles({
   );
 }
 
+/** Product of a step and, when opened from the blueprint, every step the band covers. */
+function StepOffer({
+  board,
+  item,
+  step,
+  stepIds,
+  change,
+}: {
+  board: RecordData;
+  item: RecordData;
+  step: RecordData;
+  stepIds?: string[];
+  change: (recipe: (draft: WorkspaceData) => void, immediate?: boolean) => void;
+}) {
+  // The band stays the subject of the popover even when this step leaves it.
+  const [covered, setCovered] = useState(stepIds || [step.uid]);
+  const [bandOffer, setBandOffer] = useState<string>(step.offerId || '');
+  const offerId = stepIds ? bandOffer : step.offerId || '';
+  const assign = (ids: string[], value: string, created?: RecordData) =>
+    change((draft) => {
+      const front = draft.boards.find((row) => row.id === board.id)!;
+      if (created) (front.offers ??= []).push(created);
+      setStepOffer(
+        front.cases.find((row: RecordData) => row.uid === item.uid),
+        ids,
+        value,
+      );
+    }, true);
+  const choose = (value: string, created?: RecordData) => {
+    assign(covered, value, created);
+    setBandOffer(value);
+  };
+  const records: RecordData[] = [
+    { id: '', name: 'Sem produto / serviço' },
+    ...(board.offers || []).map((row: RecordData) => ({ id: row.uid, name: row.title })),
+  ];
+  if (offerId && !records.some((row) => row.id === offerId))
+    records.push({ id: offerId, name: offerTitle(board, offerId) });
+  return (
+    <>
+      <SelectRecords
+        inline={!!stepIds}
+        multiple={false}
+        label="Produto / serviço"
+        records={records}
+        selected={[offerId]}
+        onChange={([value]) => choose(value)}
+        onCreate={(name) => {
+          const created = newOffer(name);
+          choose(created.uid, created);
+        }}
+      />
+      {stepIds && offerId && (
+        <fieldset className="oj-offer-steps">
+          <legend>Etapas abrangidas</legend>
+          {item.steps.map((row: RecordData) => (
+            <label className="oj-check" key={row.uid}>
+              <input
+                type="checkbox"
+                checked={row.offerId === offerId}
+                onChange={(event) => {
+                  const on = event.target.checked;
+                  assign([row.uid], on ? offerId : '');
+                  setCovered((ids) =>
+                    on ? [...new Set([...ids, row.uid])] : ids.filter((id) => id !== row.uid),
+                  );
+                }}
+              />
+              <span>
+                {row.name}
+                {row.offerId && row.offerId !== offerId && (
+                  <small>Hoje em {offerTitle(board, row.offerId)}</small>
+                )}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </>
+  );
+}
+
 export default function Editor({
   state,
   target,
@@ -422,21 +507,21 @@ export default function Editor({
         {record.ownerIds?.length > 0 && (
           <p className="oj-context">
             Atribuição anterior do macroprocesso preservada no backup. Defina agora os responsáveis
-            em cada contexto/produto.
+            em cada tarefa/objetivo.
           </p>
         )}
         <div className="oj-context">
           {state.boards.filter((item) => item.macroId === record.id).length} frentes vinculadas.
-          Nome e posição são atualizados em todas as visões. Os responsáveis pertencem aos
-          contextos/produtos.
+          Nome e posição são atualizados em todas as visões. Os responsáveis pertencem às
+          tarefas/objetivos.
         </div>
       </>
     );
   } else if (target.type === 'front') {
-    title = 'Editar contexto / produto';
+    title = 'Editar tarefa / objetivo';
     body = (
       <>
-        {!target.section && field('name', 'Nome do contexto / produto')}
+        {!target.section && field('name', 'Nome da tarefa / objetivo')}
         {!target.section && field('summary', 'Descrição', 'textarea')}
         {!target.section && options('macroId', 'Macroprocesso', state.macros)}
         {!target.section && field('status', 'Status', 'select', STATUSES)}
@@ -468,7 +553,7 @@ export default function Editor({
             </select>
           </label>
         )}
-        {picker('people', 'ownerIds', 'Responsáveis pelo contexto / produto')}
+        {picker('people', 'ownerIds', 'Responsáveis pela tarefa / objetivo')}
       </>
     );
   } else if (target.type === 'support') {
@@ -477,7 +562,7 @@ export default function Editor({
       <>
         <p className="oj-help full">
           Por onde o cliente consegue ajuda quando tem um problema ou uma dúvida. Vale para todas as
-          etapas deste contexto/produto e não substitui os atores que executam cada etapa.
+          etapas desta tarefa/objetivo e não substitui os atores que executam cada etapa.
         </p>
         {picker('channels', 'channelIds', 'Canais de ajuda')}
         {picker('operations', 'operationIds', 'Quem presta o suporte')}
@@ -678,7 +763,7 @@ export default function Editor({
           />
         </label>
         <label className="oj-field">
-          <span>Contexto</span>
+          <span>Tarefa / objetivo</span>
           <select
             value={record.context || ''}
             onChange={(event) => update('context', event.target.value, true)}
@@ -708,6 +793,16 @@ export default function Editor({
     body = (
       <>
         {show('name') && field('name', 'Etapa do processo')}
+        {show('offer') && (
+          <StepOffer
+            key={record.uid}
+            board={board!}
+            item={caseData}
+            step={record}
+            stepIds={target.stepIds}
+            change={change}
+          />
+        )}
         {show('status') && field('status', 'Status', 'select', STATUSES)}
         {show('release') && field('release', 'Marco desta etapa', 'select', RELEASES)}
         {show('release') && record.featureIds?.length > 0 && (
@@ -793,7 +888,9 @@ export default function Editor({
                     key={id}
                     kind="people"
                     label={
-                      'Responsáveis por ' + (capability?.name || 'capacidade') + ' neste contexto'
+                      'Responsáveis por ' +
+                      (capability?.name || 'capacidade') +
+                      ' nesta tarefa / objetivo'
                     }
                     records={state.people}
                     selected={assignment ? assignment.personIds : capability?.ownerIds || []}
@@ -1117,7 +1214,7 @@ export default function Editor({
         <label className="oj-field">
           <span>Frente de trabalho</span>
           <select
-            aria-label="Contexto / produto da funcionalidade"
+            aria-label="Tarefa / objetivo da funcionalidade"
             value={record.boardId || ''}
             onChange={(event) =>
               change((draft) => {
@@ -1273,7 +1370,7 @@ export default function Editor({
   }
   if (target.anchor) {
     const labels: Record<string, string> = {
-      owners: 'Responsáveis pelo contexto / produto',
+      owners: 'Responsáveis pela tarefa / objetivo',
       actor: 'Atores',
       channel: 'Canais',
       system: 'Sistemas',
@@ -1285,6 +1382,7 @@ export default function Editor({
       status: 'Status',
       release: 'Marco desta etapa',
       profiles: 'Perfis nesta etapa',
+      offer: 'Produto / serviço',
     };
     const fieldTitle =
       labels[target.section || ''] ||
@@ -1351,7 +1449,7 @@ export default function Editor({
               : target.type === 'feature'
                 ? 'funcionalidade'
                 : target.type === 'front'
-                  ? 'contexto / produto'
+                  ? 'tarefa / objetivo'
                   : target.type === 'assignment'
                     ? 'vínculo'
                     : 'etapa'}

@@ -407,9 +407,9 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await nav('Adicionar funcionalidade');
       await dialog.getByLabel('Funcionalidade', { exact: true }).fill('TESTE 123');
       assert.equal(await dialog.getByLabel('Marco da funcionalidade').count(), 0);
-      await dialog.getByText('escolha um contexto/produto e vincule a uma etapa').waitFor();
+      await dialog.getByText('escolha uma tarefa/objetivo e vincule a uma etapa').waitFor();
       await dialog
-        .getByLabel('Contexto / produto da funcionalidade')
+        .getByLabel('Tarefa / objetivo da funcionalidade')
         .selectOption({ label: 'Checking Accounts' });
       await dialog.getByText('vincule a uma etapa para herdar o marco dela').waitFor();
       await close();

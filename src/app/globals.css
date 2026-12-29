@@ -2539,6 +2539,73 @@ body {
 .oj-blueprint-scroll summary {
   scroll-margin-block: 252px 50px;
 }
+/* Products and services: one band over the neighbouring steps it covers. */
+.bp-cell.oj-offer {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 7px 8px;
+}
+.oj-offer > button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #707079;
+  font-size: 11px;
+  line-height: 20px;
+}
+.oj-offer.is-set > button {
+  border: 2px solid #c96a1c;
+  background: #fce3cb;
+  color: #3d2410;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* The name follows the horizontal scroll while its band is on screen. */
+.oj-offer > button > span {
+  position: sticky;
+  left: calc(var(--bp-label) + 20px);
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.oj-offer > button:hover {
+  border-color: #b65309;
+  color: #a34806;
+}
+.oj-offer.is-set > button:hover {
+  background: #fad6b3;
+  color: #3d2410;
+}
+.oj-offer > button:focus-visible {
+  outline: 2px solid #b65309;
+  outline-offset: 2px;
+}
+.oj-offer-steps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.oj-offer-steps legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.oj-offer-steps small {
+  display: block;
+  color: #707079;
+}
 .oj-lane:nth-child(even):not(:hover) {
   background: #fff;
 }

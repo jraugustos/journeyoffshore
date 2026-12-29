@@ -92,7 +92,7 @@ export default function Timeline({
       <section className="lt-hero">
         <h1>Timeline</h1>
         <p>
-          Casos de uso da blueprint, organizados por macroprocesso e contexto/produto. Os marcos
+          Casos de uso da blueprint, organizados por macroprocesso e tarefa/objetivo. Os marcos
           refletem as etapas de cada caso e acompanham suas alterações.
         </p>
       </section>
@@ -132,7 +132,7 @@ export default function Timeline({
           <p>
             {rows.length
               ? 'Escolha outro marco para consultar os casos da blueprint.'
-              : 'Crie um contexto/produto e seus casos para construir esta timeline.'}
+              : 'Crie uma tarefa/objetivo e seus casos para construir esta timeline.'}
           </p>
         </div>
       ) : (
@@ -145,7 +145,7 @@ export default function Timeline({
           >
             <div className="lt-rail">
               <div className="lt-phase-head">
-                <div className="lt-labelhead">Contexto / caso de uso</div>
+                <div className="lt-labelhead">Tarefa / objetivo e caso de uso</div>
                 <div className="lt-phases">
                   {['A definir', ...RELEASES].map((p, i) => (
                     <div
@@ -278,7 +278,7 @@ export default function Timeline({
                         {loose.length > 0 && (
                           <UnlinkedFeatures
                             title={loose.length + ' sem etapa vinculada'}
-                            text="Estão neste contexto/produto, mas o marco vem da etapa. Vincule a uma etapa para posicionar na timeline."
+                            text="Estão nesta tarefa/objetivo, mas o marco vem da etapa. Vincule a uma etapa para posicionar na timeline."
                             features={loose}
                             edit={editFeature}
                           />
@@ -296,8 +296,8 @@ export default function Timeline({
         <section className="lt-timeline-card oj-outside">
           {outside.length > 0 && (
             <UnlinkedFeatures
-              title={outside.length + ' sem contexto/produto e sem etapa'}
-              text="Abra a funcionalidade, escolha um contexto/produto e vincule a uma etapa."
+              title={outside.length + ' sem tarefa/objetivo e sem etapa'}
+              text="Abra a funcionalidade, escolha uma tarefa/objetivo e vincule a uma etapa."
               features={outside}
               edit={editFeature}
             />
