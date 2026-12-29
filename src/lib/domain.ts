@@ -105,6 +105,7 @@ const boardSchema = recordSchema.extend({
       channelIds: z.array(z.string()).optional(),
       operationIds: z.array(z.string()).optional(),
       note: z.string().max(4000).optional(),
+      enabled: z.boolean().optional(),
     })
     .passthrough()
     .optional(),
@@ -186,14 +187,12 @@ export function newStep(name = 'Nova etapa'): RecordData {
     status: 'Em definição',
     actorIds: [],
     channelIds: [],
-    actorChannels: [],
     systemIds: [],
     operationLinks: [],
     capabilityIds: [],
     featureIds: [],
     dataRequirements: [],
     dataNotApplicable: false,
-    support: '',
     capabilityNotes: '',
     notes: '',
     nature: 'Preenchimento do workshop',
@@ -264,6 +263,14 @@ export function copyCase(source: RecordData, board: RecordData): RecordData {
   }));
   return result;
 }
+/** Support filled in before the switch existed counts as on. Turning it off keeps the content. */
+export function supportOn(board: RecordData): boolean {
+  const support = board.contextSupport || {};
+  return (
+    support.enabled ??
+    !!(support.channelIds?.length || support.operationIds?.length || support.note?.trim())
+  );
+}
 export function coverage(board: RecordData, state: WorkspaceData) {
   const steps = (defaultCase(board)?.steps || []).filter(
     (step: RecordData) => step.status !== 'Desativado',
@@ -292,11 +299,10 @@ export function coverage(board: RecordData, state: WorkspaceData) {
       linked('systemIds', 'systems'),
       linked('capabilityIds', 'capabilities') || meaningful(step.capabilityNotes),
       data,
-      meaningful(step.support),
       OBJECTIVES.includes(step.objective),
     ].filter(Boolean).length;
   }
-  const total = steps.length * 8;
+  const total = steps.length * 7;
   return { done, total, steps: steps.length, ratio: total ? Math.round((done / total) * 100) : 0 };
 }
 

@@ -1,24 +1,17 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
-import {
-  Pencil,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  LifeBuoy,
-  Plus,
-} from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Pencil, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { defaultCase, type RecordData, type WorkspaceData } from '@/lib/domain';
 import type { EditorTarget } from './Editor';
 import FieldPopover, { fieldAnchor, fieldPanelId, type FieldAnchor } from './FieldPopover';
 import RecordPicker from './RecordPicker';
 import { stepPhase } from '@/lib/releases';
 import { caseAppliesTo } from '@/lib/profiles';
-import { actorsFor, channelsFor } from '@/lib/actorChannels';
+import { supportOn } from '@/lib/domain';
+import { useBlueprintScroll } from './useBlueprintScroll';
 
 export { Phase } from './Visuals';
-import { Phase, People, RecordTag, OperationCard } from './Visuals';
+import { Avatar, Phase, People, RecordTag, OperationCard } from './Visuals';
 export function Status({ value }: { value?: string }) {
   return (
     <span
@@ -62,11 +55,6 @@ export const LANES = [
     'Dados',
     'Quais fontes ou conjuntos de dados são necessários? Nível macro, sem listar atributos.',
   ],
-  [
-    'support',
-    'Atendimento na etapa',
-    'Há algo específico desta etapa? O suporte geral fica no contexto / produto.',
-  ],
 ];
 
 function Lane({ lane, step, state }: { lane: string; step: RecordData; state: WorkspaceData }) {
@@ -74,53 +62,13 @@ function Lane({ lane, step, state }: { lane: string; step: RecordData; state: Wo
   if (step.placeholder) return empty;
   if (lane === 'actor')
     return step.actorIds?.length ? (
-      <>
-        {step.actorIds.map((id: string) => {
-          const channels = channelsFor(step, id);
-          return (
-            <span className="oj-actor-card" key={id}>
-              <RecordTags state={state} kind="actors" ids={[id]} />
-              <span className="oj-actor-channels">
-                <small>Canal</small>
-                {channels?.length ? (
-                  <RecordTags state={state} kind="channels" ids={channels} />
-                ) : (
-                  <small className="oj-to-define">A definir</small>
-                )}
-              </span>
-            </span>
-          );
-        })}
-      </>
+      <RecordTags state={state} kind="actors" ids={step.actorIds} />
     ) : (
       empty
     );
   if (lane === 'channel')
     return step.channelIds?.length ? (
-      <>
-        {step.channelIds.map((id: string) => {
-          const actors = actorsFor(step, id);
-          return (
-            <span className="oj-channel-use" key={id}>
-              <RecordTags state={state} kind="channels" ids={[id]} />
-              {step.actorIds?.length > 0 && (
-                <small className={actors.length ? '' : 'oj-to-define'}>
-                  {actors.length
-                    ? 'Usado por ' +
-                      actors
-                        .map(
-                          (actor) =>
-                            state.actors.find((item: RecordData) => item.id === actor)?.name ||
-                            'Vínculo a revisar',
-                        )
-                        .join(', ')
-                    : 'Ator a definir'}
-                </small>
-              )}
-            </span>
-          );
-        })}
-      </>
+      <RecordTags state={state} kind="channels" ids={step.channelIds} />
     ) : (
       empty
     );
@@ -197,37 +145,27 @@ function Lane({ lane, step, state }: { lane: string; step: RecordData; state: Wo
     ) : (
       empty
     );
-  return step.support || empty;
-}
-
-function SupportSummary({ state, board }: { state: WorkspaceData; board: RecordData }) {
-  const support = board.contextSupport || {};
-  if (!support.channelIds?.length && !support.operationIds?.length && !support.note?.trim())
-    return <span className="oj-to-define">Por onde pedir ajuda? A definir</span>;
-  return (
-    <>
-      <RecordTags state={state} kind="channels" ids={support.channelIds} />
-      <RecordTags state={state} kind="operations" ids={support.operationIds} />
-      {support.note?.trim() && <span className="oj-support-note">{support.note}</span>}
-    </>
-  );
+  return empty;
 }
 
 function InsertControl({
   label,
   onClick,
   start = false,
+  end = false,
   alternative,
 }: {
   label: string;
   onClick: () => void;
   start?: boolean;
+  /** Last column: the control stays inside the grid, so it does not add horizontal scroll. */
+  end?: boolean;
   alternative?: { label: string; onClick: () => void };
 }) {
   const [anchor, setAnchor] = useState<FieldAnchor | null>(null);
   const panelId = useId();
   return (
-    <div className={'oj-bp-insert' + (start ? ' is-start' : '')}>
+    <div className={'oj-bp-insert' + (start ? ' is-start' : '') + (end ? ' is-end' : '')}>
       <button
         type="button"
         aria-label={label}
@@ -286,6 +224,7 @@ export default function Blueprint({
   addFront,
   addStep,
   moveStep,
+  setSupport,
   activeEditor,
 }: {
   activeEditor?: EditorTarget | null;
@@ -304,13 +243,14 @@ export default function Blueprint({
   addFront: (macroId: string, beforeId?: string) => void;
   addStep: (boardId: string, caseId: string, beforeId?: string) => void;
   moveStep: (boardId: string, caseId: string, id: string, direction: number) => void;
+  setSupport: (boardId: string, on: boolean) => void;
 }) {
-  const grid = useRef<HTMLDivElement>(null);
+  const { root, head, body, bar, track, overflows, sync, page } = useBlueprintScroll();
   useEffect(() => {
     if (!activeEditor || activeEditor.section) return;
     const id = activeEditor.type === 'front' ? activeEditor.boardId : activeEditor.id;
     if (!id || !['macro', 'front', 'step'].includes(activeEditor.type)) return;
-    grid.current
+    root.current
       ?.querySelector(`[data-structure-id="${CSS.escape(id)}"]`)
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [activeEditor?.type, activeEditor?.id, activeEditor?.boardId, activeEditor?.section]);
@@ -389,11 +329,15 @@ export default function Blueprint({
   const visibleFronts = groups.flatMap((group) => group.fronts);
   let macroColumn = 2;
   let frontColumn = 2;
+  // Macroprocessos and contexts stay fixed on top, in a grid of their own with the same columns.
+  const headCells: React.ReactNode[] = [];
   const cells: React.ReactNode[] = [];
+  const bodyRows = 1 + LANES.length + (boardId ? 1 : 0);
   for (const [groupIndex, group] of groups.entries()) {
+    const lastGroup = groupIndex === groups.length - 1;
     const macroIndex = state.macros.findIndex((macro) => macro.id === group.macro.id);
     const siblings = state.boards.filter((front) => front.macroId === group.macro.id);
-    cells.push(
+    headCells.push(
       <div
         className={
           'bp-cell bp-macro oj-macro oj-structure-cell ' +
@@ -404,15 +348,16 @@ export default function Blueprint({
         data-testid={'macro-' + group.macro.id}
         data-structure-id={group.macro.id}
       >
-        <button
-          type="button"
-          aria-label={'Editar macroprocesso ' + group.macro.name}
-          onClick={() => edit({ type: 'macro', id: group.macro.id })}
-        >
-          <span>{group.macro.name}</span>
-          <Pencil size={15} />
-        </button>
-        <div className="oj-macro-meta">
+        <div className="oj-bp-pin">
+          <button
+            type="button"
+            className="oj-macro-name"
+            aria-label={'Editar macroprocesso ' + group.macro.name}
+            onClick={() => edit({ type: 'macro', id: group.macro.id })}
+          >
+            <span>{group.macro.name}</span>
+            <Pencil size={14} />
+          </button>
           <Status value={group.macro.status} />
         </div>
         {groupIndex === 0 && (
@@ -423,6 +368,7 @@ export default function Blueprint({
           />
         )}
         <InsertControl
+          end={lastGroup}
           label={'Adicionar macroprocesso depois de ' + group.macro.name}
           onClick={() => addMacro(state.macros[macroIndex + 1]?.id)}
         />
@@ -430,127 +376,147 @@ export default function Blueprint({
     );
     macroColumn += group.count;
     if (!group.fronts.length) {
-      cells.push(
+      headCells.push(
         <div
-          className="bp-cell oj-empty-macro"
+          className="bp-cell bp-product oj-product"
           key={'empty-' + group.macro.id}
-          style={{ gridColumn: frontColumn++, gridRow: boardId ? '2 / span 10' : '2 / span 9' }}
+          style={{ gridColumn: frontColumn, gridRow: 2 }}
         >
           <button className="btn" onClick={() => addFront(group.macro.id)}>
             <Plus size={15} />
             Adicionar contexto / produto
           </button>
+        </div>,
+      );
+      cells.push(
+        <div
+          className="bp-cell oj-empty-macro"
+          key={'empty-' + group.macro.id}
+          style={{ gridColumn: frontColumn++, gridRow: '1 / span ' + bodyRows }}
+        >
           <p>Crie um contexto/produto para começar a desenhar este macroprocesso.</p>
         </div>,
       );
       continue;
     }
     for (const [frontIndex, front] of group.fronts.entries()) {
+      const lastFront = lastGroup && frontIndex === group.fronts.length - 1;
       const siblingIndex = siblings.findIndex((board) => board.id === front.board.id);
       const nextGroup = groups[groupIndex + 1];
       const nextFront =
         visibleFronts[visibleFronts.findIndex((row) => row.board.id === front.board.id) + 1];
       const startsSection =
         frontIndex === 0 && (groupIndex === 0 || !groups[groupIndex - 1].fronts.length);
-      cells.push(
+      const owners = (front.board.ownerIds || [])
+        .map((id: string) => state.people.find((person: RecordData) => person.id === id))
+        .filter(Boolean) as RecordData[];
+      const support = supportOn(front.board);
+      const editing = (type: string, section: string) =>
+        activeEditor?.type === type &&
+        activeEditor.boardId === front.board.id &&
+        activeEditor.section === section;
+      const openSupport = (element: HTMLElement) => {
+        if (!support) setSupport(front.board.id, true);
+        edit({
+          type: 'support',
+          boardId: front.board.id,
+          section: 'support',
+          anchor: fieldAnchor(element),
+        });
+      };
+      headCells.push(
         <div
           className="bp-cell bp-product oj-product oj-structure-cell"
           key={'front-' + front.board.id}
           style={{ gridColumn: `${frontColumn} / span ${front.steps.length}`, gridRow: 2 }}
           data-structure-id={front.board.id}
         >
-          <div className="oj-product-heading">
-            <button onClick={() => openFront(front.board.id)} className="bp-product-title">
-              {front.board.name}
-              <ArrowUpRight size={16} />
-            </button>
-            <button
-              className="oj-icon"
-              type="button"
-              aria-label={'Editar contexto / produto ' + front.board.name}
-              title="Editar contexto / produto"
-              onClick={() => edit({ type: 'front', boardId: front.board.id })}
-            >
-              <Pencil size={15} />
-            </button>
+          <div className="oj-bp-pin">
+            <div className="oj-product-heading">
+              <button onClick={() => openFront(front.board.id)} className="bp-product-title">
+                {front.board.name}
+                <ArrowUpRight size={15} />
+              </button>
+              <button
+                className="oj-icon"
+                type="button"
+                aria-label={'Editar contexto / produto ' + front.board.name}
+                title="Editar contexto / produto"
+                onClick={() => edit({ type: 'front', boardId: front.board.id })}
+              >
+                <Pencil size={14} />
+              </button>
+            </div>
+            <div className="oj-context-tools">
+              <button
+                className="oj-context-select"
+                aria-label={'Responsáveis de ' + front.board.name}
+                title={'Responsáveis: ' + (owners.map((p) => p.name).join(', ') || 'a definir')}
+                aria-expanded={editing('front', 'owners')}
+                aria-controls={
+                  editing('front', 'owners')
+                    ? fieldPanelId('front', front.board.id, 'owners')
+                    : undefined
+                }
+                aria-haspopup="dialog"
+                onClick={(event) =>
+                  edit({
+                    type: 'front',
+                    boardId: front.board.id,
+                    section: 'owners',
+                    anchor: fieldAnchor(event.currentTarget),
+                  })
+                }
+              >
+                {owners[0] && <Avatar person={owners[0]} size="xs" />}
+                <span>{owners[0]?.name || 'Responsável a definir'}</span>
+                {owners.length > 1 && <small>+{owners.length - 1}</small>}
+                <ChevronDown size={13} />
+              </button>
+              <RecordPicker
+                label={'Caso de uso de ' + front.board.name}
+                records={front.board.cases.map((item: RecordData) => ({
+                  id: item.uid,
+                  name: item.isDefault ? 'Caso padrão' : item.title,
+                }))}
+                selected={[front.item.uid]}
+                onChange={(ids) => setCase(front.board.id, ids[0])}
+                multiple={false}
+                variant="context"
+                hideLabel
+              />
+              <span className={'oj-support ' + (support ? 'is-on' : '')}>
+                <button
+                  type="button"
+                  className="oj-support-open"
+                  aria-label={'Definições de suporte de ' + front.board.name}
+                  title="Por onde o cliente consegue ajuda, em qualquer etapa"
+                  aria-haspopup="dialog"
+                  aria-expanded={editing('support', 'support')}
+                  aria-controls={
+                    editing('support', 'support')
+                      ? fieldPanelId('support', front.board.id, 'support')
+                      : undefined
+                  }
+                  onClick={(event) => openSupport(event.currentTarget)}
+                >
+                  Suporte
+                </button>
+                <button
+                  type="button"
+                  role="switch"
+                  className="oj-switch"
+                  aria-checked={support}
+                  aria-label={'Suporte de ' + front.board.name}
+                  onClick={(event) =>
+                    support
+                      ? setSupport(front.board.id, false)
+                      : openSupport(event.currentTarget.parentElement!)
+                  }
+                />
+              </span>
+            </div>
           </div>
-          <button
-            className="oj-context-select"
-            aria-label={'Responsáveis de ' + front.board.name}
-            aria-expanded={
-              activeEditor?.type === 'front' &&
-              activeEditor.boardId === front.board.id &&
-              activeEditor.section === 'owners'
-            }
-            aria-controls={
-              activeEditor?.type === 'front' &&
-              activeEditor.boardId === front.board.id &&
-              activeEditor.section === 'owners'
-                ? fieldPanelId('front', front.board.id, 'owners')
-                : undefined
-            }
-            aria-haspopup="dialog"
-            onClick={(event) =>
-              edit({
-                type: 'front',
-                boardId: front.board.id,
-                section: 'owners',
-                anchor: fieldAnchor(event.currentTarget),
-              })
-            }
-          >
-            <span>
-              {(front.board.ownerIds || [])
-                .slice(0, 2)
-                .map(
-                  (id: string) => state.people.find((person: RecordData) => person.id === id)?.name,
-                )
-                .filter(Boolean)
-                .join(', ') || 'A definir'}
-              {front.board.ownerIds?.length > 2 ? ' +' + (front.board.ownerIds.length - 2) : ''}
-            </span>
-            <ChevronDown size={14} />
-          </button>
-          <button
-            type="button"
-            className="oj-context-support"
-            aria-label={'Suporte de ' + front.board.name}
-            aria-haspopup="dialog"
-            aria-expanded={
-              activeEditor?.type === 'support' && activeEditor.boardId === front.board.id
-            }
-            aria-controls={
-              activeEditor?.type === 'support' && activeEditor.boardId === front.board.id
-                ? fieldPanelId('support', front.board.id, 'support')
-                : undefined
-            }
-            title="Por onde o cliente consegue ajuda, em qualquer etapa"
-            onClick={(event) =>
-              edit({
-                type: 'support',
-                boardId: front.board.id,
-                section: 'support',
-                anchor: fieldAnchor(event.currentTarget),
-              })
-            }
-          >
-            <span className="oj-support-label">
-              <LifeBuoy size={13} aria-hidden="true" /> Suporte
-            </span>
-            <SupportSummary state={state} board={front.board} />
-          </button>
-          <RecordPicker
-            label={'Caso de uso de ' + front.board.name}
-            records={front.board.cases.map((item: RecordData) => ({
-              id: item.uid,
-              name: item.isDefault ? 'Caso padrão' : item.title,
-            }))}
-            selected={[front.item.uid]}
-            onChange={(ids) => setCase(front.board.id, ids[0])}
-            multiple={false}
-            variant="context"
-            hideLabel
-          />
           {startsSection && (
             <InsertControl
               start
@@ -559,6 +525,7 @@ export default function Blueprint({
             />
           )}
           <InsertControl
+            end={lastFront}
             label={'Adicionar contexto / produto depois de ' + front.board.name}
             onClick={() => addFront(group.macro.id, siblings[siblingIndex + 1]?.id)}
             alternative={
@@ -580,7 +547,7 @@ export default function Blueprint({
           <div
             className="bp-cell bp-step-head oj-step oj-structure-cell"
             key={'step-' + step.uid}
-            style={{ gridColumn: column, gridRow: 3 }}
+            style={{ gridColumn: column, gridRow: 1 }}
             data-structure-id={step.uid}
           >
             <div className="bp-step-count">
@@ -682,6 +649,7 @@ export default function Blueprint({
               />
             )}
             <InsertControl
+              end={lastFront && index === front.steps.length - 1}
               label={
                 step.placeholder
                   ? 'Adicionar primeira etapa em ' + front.board.name
@@ -716,7 +684,7 @@ export default function Blueprint({
               type="button"
               className="bp-cell bp-value oj-lane"
               key={key + '-' + step.uid}
-              style={{ gridColumn: column, gridRow: laneIndex + 4 }}
+              style={{ gridColumn: column, gridRow: laneIndex + 2 }}
               aria-label={'Editar ' + label.toLocaleLowerCase() + ' de ' + step.name}
               onClick={(event) =>
                 step.placeholder
@@ -740,7 +708,7 @@ export default function Blueprint({
             <div
               className="bp-cell bp-functional"
               key={'features-' + step.uid}
-              style={{ gridColumn: column, gridRow: 11 }}
+              style={{ gridColumn: column, gridRow: bodyRows }}
             >
               <details>
                 <summary>{step.featureIds?.length || 0} funcionalidades</summary>
@@ -783,54 +751,86 @@ export default function Blueprint({
       frontColumn += front.steps.length;
     }
   }
+  const columnStyle = { '--bp-cols': columns } as React.CSSProperties;
   return (
     <>
       <div className="bp-scroll-hint">
-        <span>Deslize para percorrer as etapas</span>
+        <span>{overflows ? 'Role para o lado para percorrer as etapas' : ''}</span>
         <span>{flat.filter((item) => !item.step.placeholder).length} etapas exibidas</span>
       </div>
-      <div
-        className="bp-scroll oj-blueprint-scroll"
-        tabIndex={0}
-        aria-label="Blueprint com rolagem horizontal"
-      >
-        <div
-          ref={grid}
-          className="bp-grid oj-blueprint"
-          style={
-            {
-              '--bp-cols': columns,
-              gridTemplateRows:
-                'minmax(96px,auto) minmax(84px,auto) minmax(145px,auto) repeat(7,minmax(88px,auto))' +
-                (boardId ? ' auto' : ''),
-            } as React.CSSProperties
-          }
-        >
-          <div className="bp-cell bp-label bp-macro-label" style={{ gridColumn: 1, gridRow: 1 }}>
-            Macroprocessos
-          </div>
-          <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 2 }}>
-            Contexto / produto
-          </div>
-          <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 3 }}>
-            Etapas do processo
-          </div>
-          {LANES.map(([key, label, description], index) => (
+      <div ref={root} className="oj-bp-frame">
+        <div className="oj-bp-head">
+          <div ref={head} className="oj-bp-head-scroll" onScroll={sync}>
             <div
-              className="bp-cell bp-label"
-              key={key}
-              style={{ gridColumn: 1, gridRow: index + 4 }}
+              className="bp-grid oj-blueprint"
+              style={{ ...columnStyle, gridTemplateRows: 'minmax(50px,auto) minmax(68px,auto)' }}
             >
-              {label}
-              <small>{description}</small>
+              <div
+                className="bp-cell bp-label bp-macro-label"
+                style={{ gridColumn: 1, gridRow: 1 }}
+              >
+                Macroprocessos
+              </div>
+              <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 2 }}>
+                Contexto / produto
+              </div>
+              {headCells}
             </div>
-          ))}
-          {boardId && (
-            <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 11 }}>
-              Funcionalidades
+          </div>
+        </div>
+        <div
+          ref={body}
+          className="bp-scroll oj-blueprint-scroll"
+          tabIndex={0}
+          aria-label="Blueprint com rolagem horizontal"
+          onScroll={sync}
+        >
+          <div
+            className="bp-grid oj-blueprint"
+            style={{
+              ...columnStyle,
+              gridTemplateRows:
+                `minmax(145px,auto) repeat(${LANES.length},minmax(88px,auto))` +
+                (boardId ? ' auto' : ''),
+            }}
+          >
+            <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: 1 }}>
+              Etapas do processo
             </div>
-          )}
-          {cells}
+            {LANES.map(([key, label, description], index) => (
+              <div
+                className="bp-cell bp-label"
+                key={key}
+                style={{ gridColumn: 1, gridRow: index + 2 }}
+              >
+                {label}
+                <small>{description}</small>
+              </div>
+            ))}
+            {boardId && (
+              <div className="bp-cell bp-label" style={{ gridColumn: 1, gridRow: bodyRows }}>
+                Funcionalidades
+              </div>
+            )}
+            {cells}
+          </div>
+        </div>
+        <div className="oj-bp-bar" hidden={!overflows}>
+          <button type="button" aria-label="Ver etapas anteriores" onClick={() => page(-1)}>
+            <ChevronLeft size={16} />
+          </button>
+          <div
+            ref={bar}
+            className="oj-bp-bar-scroll"
+            tabIndex={-1}
+            aria-hidden="true"
+            onScroll={sync}
+          >
+            <div ref={track} />
+          </div>
+          <button type="button" aria-label="Ver próximas etapas" onClick={() => page(1)}>
+            <ChevronRight size={16} />
+          </button>
         </div>
       </div>
     </>

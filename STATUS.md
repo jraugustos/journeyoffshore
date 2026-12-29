@@ -14,7 +14,7 @@ A aplicação foi reconstruída em componentes React sobre Next.js e TypeScript.
 | Salvamento automático | Campos e operações persistidos sem botão Salvar; estado de gravação e novas tentativas |
 | Exportação | JSON completo, CSV e HTML independente para consulta |
 | Continuidade | Importação atômica e preservação de migrações e registros históricos no JSON |
-| Jornadas | Casos e etapas com atores, canais, operação, sistemas, capacidades, dados, atendimento e funcionalidades |
+| Jornadas | Casos e etapas com atores, canais, operação, sistemas, capacidades, dados e funcionalidades |
 | Governança | Oferta, elegibilidade, AS-IS, CSD, decisões com histórico e ações |
 | Cadastros | Pessoas com foto; operações com bandeiras; atores, canais, áreas, sistemas e capacidades com cor e ícone editáveis; vínculos de responsabilidade |
 | Fidelidade visual | Timeline horizontal com preparação e lançamentos, inventário expansível e paleta original dos horizontes |
@@ -66,7 +66,7 @@ A exclusão de macroprocessos, contextos e etapas informa o impacto e preserva o
 
 ## Seleção compacta e edição por campo
 
-Responsáveis e demais vínculos usam um campo com lista pesquisável e seleção múltipla. Clicar nas células do blueprint abre somente atores, canais, operação, sistemas, capacidades, dados ou atendimento, junto ao campo. Objetivo, status, marco e os textos da oferta também possuem edição individual. O editor completo permanece disponível nas ações explícitas de edição e no nome da etapa.
+Responsáveis e demais vínculos usam um campo com lista pesquisável e seleção múltipla. Clicar nas células do blueprint abre somente atores, canais, operação, sistemas, capacidades ou dados, junto ao campo. Objetivo, status, marco e os textos da oferta também possuem edição individual. O editor completo permanece disponível nas ações explícitas de edição e no nome da etapa.
 
 Os seletores de responsáveis e caso de uso do blueprint agora compartilham a aparência discreta do antigo campo de caso de uso. A lista de casos também utiliza o popup comum com busca; a escolha única fecha a lista e atualiza as etapas.
 
@@ -100,6 +100,6 @@ Exclusão disponível no rodapé do editor, para funcionalidades originais e nov
 
 ## Ajustes da crítica da plataforma — 29/12/2026
 
-Guia de preenchimento em passos, canais por ator, Dados em nível macro, suporte no contexto/produto, cadastro de perfis, funcionalidades dentro de Cadastros e responsáveis, marco definido somente na etapa e identificação de Legal D-1. Funcionalidades sem etapa aparecem na Timeline Aprofundada com o motivo de estarem fora dos marcos.
+Guia de preenchimento em passos, Dados em nível macro, suporte no contexto/produto, cadastro de perfis, funcionalidades dentro de Cadastros e responsáveis, marco definido somente na etapa e identificação de Legal D-1. Funcionalidades sem etapa aparecem na Timeline Aprofundada com o motivo de estarem fora dos marcos.
 
 Marcos anteriores das funcionalidades são levados à etapa quando não há conflito; os demais ficam listados para revisão. As alterações ainda dependem de revisão e publicação. Dados de produção não foram consultados. Pontos sem definição: [decisões pendentes](docs/DECISOES-PENDENTES.md).

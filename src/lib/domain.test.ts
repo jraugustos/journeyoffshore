@@ -125,12 +125,12 @@ describe('Gravações concorrentes', () => {
   });
 });
 describe('Cobertura e exportação', () => {
-  it('calcula oito verificações e reconhece dispensa explícita de dados', () => {
+  it('calcula sete verificações e reconhece dispensa explícita de dados', () => {
     const state = initial(),
       board = state.boards[1];
     defaultCase(board).steps = [newStep('Teste')];
     const step = defaultCase(board).steps[0];
-    expect(coverage(board, state).total).toBe(8);
+    expect(coverage(board, state).total).toBe(7);
     step.dataNotApplicable = true;
     step.objective = 'Consultar';
     expect(coverage(board, state).done).toBe(2);

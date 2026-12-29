@@ -203,62 +203,69 @@ body {
   max-height: none;
   overflow: auto;
 }
-.oj-macro > button:first-child {
+.oj-bp-pin {
+  position: sticky;
+  left: calc(var(--bp-label) + 16px);
+  align-self: flex-start;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+.oj-macro .oj-bp-pin {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  font-size: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
 }
-.oj-macro > button:first-child svg {
-  margin-top: 3px;
-  opacity: 0.7;
-}
-.oj-macro > button:first-child:hover {
-  color: #ffb579;
-}
-.oj-macro-meta {
+.oj-macro-name {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  width: 100%;
+  gap: 9px;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-.oj-macro-meta small {
-  font-size: 10px;
-  color: #bdbdc1;
+.oj-macro-name svg {
+  flex-shrink: 0;
+  opacity: 0.7;
 }
-.oj-macro-meta .oj-status {
+.oj-macro-name:hover {
+  color: #ffb579;
+}
+.oj-macro .oj-status {
   color: #e4e4e7;
   background: #ffffff13;
   font-size: 9px;
 }
-.oj-macro.is-muted .oj-macro-meta small {
-  color: #f0f0f0;
+.bp-cell.oj-macro {
+  min-height: 0;
+  padding: 9px 16px !important;
 }
-.oj-product {
+.bp-cell.oj-product {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 8px;
-  min-height: 84px;
+  min-height: 0;
 }
 .oj-product .bp-product-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   line-height: 1.5;
   font-size: 13px;
 }
 .oj-product-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
+  gap: 6px;
   min-width: 0;
 }
 .oj-product-heading .bp-product-title {
@@ -1873,19 +1880,22 @@ body {
 }
 
 /* Context selectors share the former use-case select's quiet appearance. */
+.oj-context-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
 .oj-product .oj-context-select {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  max-width: 300px;
+  gap: 6px;
+  max-width: 100%;
   min-width: 0;
-  min-height: 25px;
-  padding: 3px 0;
+  min-height: 26px;
+  padding: 2px 0;
   margin: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
   color: #55555d;
   font: inherit;
@@ -1893,8 +1903,9 @@ body {
   text-align: left;
   cursor: pointer;
 }
-.oj-context-select > span {
+.oj-context-select > span:not(.v15-avatar) {
   min-width: 0;
+  max-width: 160px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1911,8 +1922,9 @@ body {
 }
 .oj-context-picker {
   gap: 0;
-  width: 100%;
-  max-width: 300px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 .oj-record-list input[type='radio'] {
   flex-shrink: 0;
@@ -1924,7 +1936,7 @@ body {
 
 /* React context cells do not use the legacy inner wrapper that supplies its padding. */
 .bp-cell.bp-product.oj-product {
-  padding: 10px 24px 10px 16px !important;
+  padding: 8px 16px !important;
 }
 .bp-toolbar .bp-filter-actions {
   padding-bottom: 0;
@@ -1937,7 +1949,7 @@ body {
 }
 @media (max-width: 800px) {
   .bp-cell.bp-product.oj-product {
-    padding-inline: 12px 24px !important;
+    padding-inline: 12px !important;
   }
   .oj-record-options > input[type='search'] {
     font-size: 16px;
@@ -2224,44 +2236,6 @@ body {
   font-size: 11px;
   color: #8a4b12 !important;
 }
-.oj-actor-card {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #e4e4e8;
-  border-radius: 9px;
-  background: #fff;
-}
-.oj-actor-channels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-}
-.oj-actor-channels > small:first-child,
-.oj-channel-use small {
-  font-size: 10px;
-  color: #696971;
-}
-.oj-actor-channels .v11-tag {
-  padding: 3px 6px;
-  font-size: 10px;
-}
-.oj-channel-use {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-}
-.oj-actor-channel-field {
-  margin: 14px 0 0;
-}
-.oj-field-form .oj-actor-channel-field,
-.oj-field-form .oj-help {
-  margin: 10px 12px;
-}
 .oj-support-notes {
   display: grid;
   gap: 8px;
@@ -2271,39 +2245,64 @@ body {
 .oj-field-form .oj-support-notes .oj-help {
   margin: 0;
 }
-.oj-context-support {
-  display: flex;
-  flex-wrap: wrap;
+.oj-support {
+  display: inline-flex;
   align-items: center;
-  gap: 5px 7px;
-  width: 100%;
-  min-height: 25px;
-  padding: 3px 0;
+  gap: 7px;
+  min-height: 26px;
+}
+.oj-support-open {
+  padding: 2px 0;
   border: 0;
   background: transparent;
   color: #55555d;
   font-size: 11px;
-  text-align: left;
 }
-.oj-context-support:hover {
-  color: #a34806;
-}
-.oj-context-support:focus-visible {
-  outline: 2px solid #b65309;
-  outline-offset: 2px;
-}
-.oj-context-support .v11-tag {
-  padding: 3px 6px;
-  font-size: 10px;
-}
-.oj-support-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.oj-support.is-on .oj-support-open {
+  color: #222;
   font-weight: 600;
 }
-.oj-support-note {
-  overflow-wrap: anywhere;
+.oj-support-open:hover {
+  color: #a34806;
+}
+.oj-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #8b8b93;
+  transition: background 0.15s;
+}
+.oj-switch::before {
+  /* Larger pointer target without a larger control. */
+  content: '';
+  position: absolute;
+  inset: -6px -5px;
+}
+.oj-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.oj-switch[aria-checked='true'] {
+  background: #c65e00;
+}
+.oj-switch[aria-checked='true']::after {
+  transform: translateX(12px);
+}
+.oj-support-open:focus-visible,
+.oj-switch:focus-visible {
+  outline: 2px solid #b65309;
+  outline-offset: 2px;
 }
 .oj-derived-release > button {
   display: flex;
@@ -2399,4 +2398,144 @@ body {
   .oj-guide-entry {
     display: none;
   }
+}
+
+/* The workspace uses the full width of the window. */
+.workspace.oj-workspace {
+  max-width: none;
+}
+
+/* Fixed blueprint header, body and scroll bar: see useBlueprintScroll. */
+.oj-bp-frame {
+  position: relative;
+}
+.oj-bp-head {
+  position: sticky;
+  top: var(--oj-topbar, 70px);
+  z-index: 12;
+  background: #fff;
+}
+.oj-bp-head-scroll {
+  overflow: auto hidden;
+  scrollbar-width: none;
+  border: 1px solid #e6e6e6;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  isolation: isolate;
+}
+.oj-bp-frame .oj-blueprint-scroll {
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  scrollbar-width: none;
+  scroll-padding-left: 170px;
+}
+.oj-bp-head-scroll::-webkit-scrollbar,
+.oj-blueprint-scroll::-webkit-scrollbar {
+  display: none;
+}
+.oj-product .oj-bp-insert-label {
+  top: auto;
+  bottom: calc(50% + 22px);
+}
+/* Keyboard focus and editor jumps stop below the fixed header and above the scroll bar. */
+.oj-blueprint-scroll .bp-cell,
+.oj-blueprint-scroll button,
+.oj-blueprint-scroll summary {
+  scroll-margin-block: 240px 50px;
+}
+.oj-lane:nth-child(even):not(:hover) {
+  background: #fff;
+}
+.oj-bp-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  background: #fff;
+}
+.oj-bp-bar[hidden] {
+  display: none;
+}
+.oj-bp-bar > button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #d3d3d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #45454c;
+}
+.oj-bp-bar > button:hover {
+  border-color: #b65309;
+  color: #a34806;
+}
+.oj-bp-bar > button:focus-visible {
+  outline: 2px solid #b65309;
+  outline-offset: 2px;
+}
+.oj-bp-bar-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+}
+.oj-bp-bar-scroll > div {
+  height: 1px;
+}
+/* A styled bar stays visible where the system hides scroll bars until they are used. */
+.oj-bp-bar-scroll::-webkit-scrollbar {
+  height: 12px;
+}
+.oj-bp-bar-scroll::-webkit-scrollbar-track {
+  border-radius: 6px;
+  background: #ededf0;
+}
+.oj-bp-bar-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid #ededf0;
+  border-radius: 6px;
+  background: #85858d;
+}
+.oj-bp-bar-scroll::-webkit-scrollbar-thumb:hover {
+  background: #5f5f67;
+}
+@media (max-width: 800px) {
+  /* overflow: hidden would make the shell, not the window, the reference of the fixed header. */
+  .shell {
+    overflow: clip;
+  }
+  .oj-bp-frame .oj-blueprint-scroll {
+    scroll-padding-left: 125px;
+  }
+}
+@media (max-height: 560px) {
+  .oj-bp-head {
+    position: static;
+  }
+}
+@media print {
+  .oj-bp-head,
+  .oj-bp-pin {
+    position: static;
+  }
+  .oj-bp-head-scroll {
+    overflow: visible;
+  }
+  .oj-bp-bar {
+    display: none;
+  }
+}
+/* These cells have a 5px divider: the control sits on its outer edge, as it does on the steps. */
+.oj-bp-head-scroll .oj-bp-insert:not(.is-start, .is-end) {
+  right: -20px;
+}
+.oj-bp-insert.is-end {
+  right: 0;
+}
+.oj-bp-insert.is-end::before {
+  left: calc(100% - 1px);
 }

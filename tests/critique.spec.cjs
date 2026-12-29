@@ -105,8 +105,8 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await page.route('**/api/workspace', (route) =>
         route.request().method() === 'PATCH' ? route.abort() : route.continue(),
       );
-      await openField(page.getByRole('button', { name: 'Editar atendimento na etapa de KYC' }));
-      await popup.getByLabel('Atendimento nesta etapa').fill('Texto em andamento');
+      await openField(page.getByRole('button', { name: 'Editar capacidades de KYC' }));
+      await popup.locator('textarea').first().fill('Texto em andamento');
       await page.keyboard.press('Escape');
       await nav('Abrir guia');
       await dialog.getByRole('button', { name: 'Avançar' }).click();
@@ -115,38 +115,35 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await page.unroute('**/api/workspace');
       await saved();
       assert.equal(
-        standard((await state()).data, 'onboarding').steps[0].support,
+        standard((await state()).data, 'onboarding').steps[0].capabilityNotes,
         'Texto em andamento',
       );
     });
 
-    await check('Cada ator mostra o próprio canal e o ambíguo fica a definir', async () => {
+    await check('Ator e canal ficam cada um na sua linha', async () => {
+      const link = [{ actorId: 'qa-a', channelIds: ['qa-x'] }];
       await load((data) => {
         data.actors.push({ id: 'qa-a', name: 'Cliente QA' }, { id: 'qa-b', name: 'Banker QA' });
         data.channels.push({ id: 'qa-x', name: 'App QA' }, { id: 'qa-y', name: 'CRM QA' });
         const step = standard(data, 'onboarding').steps[0];
         step.actorIds = ['qa-a', 'qa-b'];
-        step.channelIds = ['qa-x', 'qa-y'];
-        delete step.actorChannels;
+        step.channelIds = ['qa-x'];
+        step.actorChannels = link;
+        step.support = 'Texto antigo da etapa';
       });
       await front('Onboarding');
-      const cards = page.locator('.oj-actor-card');
-      assert.equal(await cards.count(), 2);
-      assert.equal(await cards.filter({ hasText: 'A definir' }).count(), 2);
-      await openField(page.getByRole('button', { name: 'Editar ator de KYC' }));
-      await openField(popup.getByRole('combobox', { name: 'Canais usados por Cliente QA' }));
-      await page.getByRole('checkbox', { name: 'App QA' }).last().check();
-      await page.keyboard.press('Escape');
+      const cell = (name) => page.getByRole('button', { name: 'Editar ' + name + ' de KYC' });
+      assert.doesNotMatch(await cell('ator').innerText(), /App QA|Canal/);
+      assert.doesNotMatch(await cell('canal').innerText(), /Cliente QA|Usado por/);
+      assert.equal(await page.getByText('Atendimento na etapa').count(), 0);
+      await openField(cell('canal'));
+      await popup.getByRole('checkbox', { name: 'CRM QA' }).check();
       await page.keyboard.press('Escape');
       await saved();
-      assert.match(await cards.filter({ hasText: 'Cliente QA' }).innerText(), /App QA/);
-      assert.doesNotMatch(await cards.filter({ hasText: 'Cliente QA' }).innerText(), /CRM QA/);
-      assert.match(await cards.filter({ hasText: 'Banker QA' }).innerText(), /A definir/);
-      await cards.first().scrollIntoViewIfNeeded();
-      await shot('actor-channel-desktop');
       const step = standard((await state()).data, 'onboarding').steps[0];
-      assert.deepEqual(step.actorChannels, [{ actorId: 'qa-a', channelIds: ['qa-x'] }]);
       assert.deepEqual(step.channelIds, ['qa-x', 'qa-y']);
+      assert.deepEqual(step.actorChannels, link);
+      await shot('actor-channel-desktop');
     });
 
     await check('Dados orienta o nível macro e mantém o que já existia', async () => {
@@ -170,32 +167,101 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       );
     });
 
-    await check('Suporte fica no contexto/produto e não vira ator', async () => {
+    await check('Suporte liga, abre as definições e desliga sem apagar', async () => {
       await sidebar('Visão geral');
-      await openField(page.getByRole('button', { name: 'Suporte de Onboarding', exact: true }));
+      const toggle = page.getByRole('switch', { name: 'Suporte de Onboarding', exact: true });
+      const board = async () =>
+        (await state()).data.boards.find((item) => item.id === 'onboarding');
+      assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+      await openField(toggle);
       await popup.getByText('1 registro de atendimento nas etapas').waitFor();
+      await popup.getByText('Texto antigo da etapa').waitFor();
       await openField(popup.getByRole('combobox', { name: 'Canais de ajuda' }));
       await page.getByRole('checkbox', { name: 'App QA' }).last().check();
       await page.keyboard.press('Escape');
       await popup.getByLabel('Como pedir ajuda').fill('Chat no aplicativo');
+      await shot('support-desktop');
       await page.keyboard.press('Escape');
       await saved();
       await page.reload();
       await saved();
-      const cell = page.locator('.oj-product').filter({ hasText: 'Chat no aplicativo' });
-      assert.equal(await cell.count(), 1);
-      await cell.scrollIntoViewIfNeeded();
-      await shot('support-desktop');
-      const board = (await state()).data.boards.find((item) => item.id === 'onboarding');
-      assert.deepEqual(board.contextSupport, { channelIds: ['qa-x'], note: 'Chat no aplicativo' });
-      assert.deepEqual(standard({ boards: [board] }, 'onboarding').steps[0].actorIds, [
-        'qa-a',
-        'qa-b',
-      ]);
-      assert.equal(
-        standard({ boards: [board] }, 'onboarding').steps[0].support,
-        'Texto em andamento',
-      );
+      assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+      await openField(toggle);
+      await saved();
+      assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+      assert.equal(await popup.count(), 0);
+      assert.deepEqual((await board()).contextSupport, {
+        channelIds: ['qa-x'],
+        note: 'Chat no aplicativo',
+        enabled: false,
+      });
+      await openField(page.getByRole('button', { name: 'Definições de suporte de Onboarding' }));
+      assert.equal(await popup.getByLabel('Como pedir ajuda').inputValue(), 'Chat no aplicativo');
+      await page.keyboard.press('Escape');
+      await saved();
+      assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+      const step = standard({ boards: [await board()] }, 'onboarding').steps[0];
+      assert.deepEqual(step.actorIds, ['qa-a', 'qa-b']);
+      assert.equal(step.support, 'Texto antigo da etapa');
+    });
+
+    await check('Blueprint ocupa a tela, com topo fixo e rolagem lateral visível', async () => {
+      const box = (selector) =>
+        page.locator(selector).evaluate((el) => el.getBoundingClientRect().toJSON());
+      const settle = () => page.waitForTimeout(200);
+      const jump = (y) =>
+        page.evaluate((top) => {
+          const frame = document.querySelector('.oj-bp-frame').getBoundingClientRect();
+          scrollTo({ top: scrollY + frame.top + top, behavior: 'instant' });
+        }, y);
+      for (const width of [1440, 2300, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await settle();
+        const main = await box('.main'),
+          frame = await box('.oj-bp-frame');
+        assert.ok(main.width - frame.width <= 58, width + ': margem ' + (main.width - frame.width));
+        await jump(300);
+        await settle();
+        const top = await box('.topbar'),
+          head = await box('.oj-bp-head'),
+          bar = await box('.oj-bp-bar');
+        assert.ok(Math.abs(head.top - top.bottom) <= 1, width + ': topo solto');
+        assert.ok(bar.top > head.bottom && bar.bottom <= 845, width + ': barra fora da tela');
+        await page.getByRole('button', { name: 'Ver próximas etapas' }).click();
+        await page.waitForTimeout(900);
+        const lefts = await page.evaluate(() =>
+          ['.oj-bp-head-scroll', '.oj-blueprint-scroll', '.oj-bp-bar-scroll'].map(
+            (item) => document.querySelector(item).scrollLeft,
+          ),
+        );
+        assert.ok(lefts[0] > 100, 'não rolou: ' + lefts);
+        assert.ok(
+          lefts.every((left) => Math.abs(left - lefts[0]) <= 1),
+          'fora de sincronia: ' + lefts,
+        );
+        // The end of the bar is the end of the blueprint, and columns match their context.
+        await page
+          .locator('.oj-bp-bar-scroll')
+          .evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+        await settle();
+        const ends = await page.evaluate(() => {
+          const el = document.querySelector('.oj-blueprint-scroll');
+          const right = (item) =>
+            [...document.querySelectorAll(item)].at(-1).getBoundingClientRect().right;
+          return {
+            left: el.scrollWidth - el.clientWidth - el.scrollLeft,
+            columns: right('.oj-product') - right('.oj-step'),
+          };
+        });
+        assert.ok(Math.abs(ends.left) <= 1 && Math.abs(ends.columns) <= 1, JSON.stringify(ends));
+        await shot('blueprint-fixo-' + width);
+      }
+      await page.setViewportSize({ width: 2300, height: 1000 });
+      await front('Onboarding');
+      await page.locator('.board-head').waitFor();
+      await settle();
+      assert.equal(await page.locator('.oj-bp-bar').isVisible(), false);
+      await page.setViewportSize({ width: 1440, height: 1000 });
     });
 
     await check('Perfil cadastrado é validado e fica disponível no caso de uso', async () => {

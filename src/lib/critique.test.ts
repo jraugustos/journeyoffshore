@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clone,
   coverage,
+  supportOn,
   defaultCase,
   newStep,
   normalizeImported,
@@ -13,14 +14,6 @@ import { applyChanges, diffState } from './changes';
 import { deepTimeline, unclassifiedFeatures } from './deepTimeline';
 import { csvExport, htmlExport } from './exports';
 import { createFeature, workspaceMatrix } from './features';
-import {
-  actorsFor,
-  channelsFor,
-  setActorChannels,
-  setActors,
-  setChannels,
-  unassignedChannels,
-} from './actorChannels';
 import { caseAppliesTo, ensureProfiles, selectableProfiles, uniqueProfileName } from './profiles';
 import {
   featureLinks,
@@ -42,52 +35,21 @@ const context = (state: WorkspaceData, id = 'banking') =>
     .find((item) => item.board.id === id)!;
 
 describe('Ator e canal', () => {
-  const step = (): RecordData => ({
-    ...newStep('Etapa'),
-    actorIds: ['a', 'b'],
-    channelIds: ['x', 'y'],
-  });
-  it('não preenche por suposição associações antigas ambíguas', () => {
-    const old = step();
-    delete old.actorChannels;
-    expect(channelsFor(old, 'a')).toBeNull();
-    expect(unassignedChannels(old)).toEqual(['x', 'y']);
-  });
-  it('reconhece o único ator e mantém a relação quando entra um segundo', () => {
-    const single = { ...step(), actorIds: ['a'] };
-    expect(channelsFor(single, 'a')).toEqual(['x', 'y']);
-    setActors(single, ['a', 'b']);
-    expect(channelsFor(single, 'a')).toEqual(['x', 'y']);
-    expect(channelsFor(single, 'b')).toBeNull();
-  });
-  it('não herda os canais do ator removido', () => {
-    const item = step();
-    setActorChannels(item, 'a', ['x']);
-    setActorChannels(item, 'b', ['y']);
-    setActors(item, ['b']);
-    expect(channelsFor(item, 'b')).toEqual(['y']);
-    expect(unassignedChannels(item)).toEqual(['x']);
-  });
-  it('mantém canais da etapa e associações coerentes', () => {
-    const item = step();
-    setActorChannels(item, 'a', ['x', 'z']);
-    expect(item.channelIds).toEqual(['x', 'y', 'z']);
-    expect(actorsFor(item, 'x')).toEqual(['a']);
-    setChannels(item, ['y']);
-    expect(channelsFor(item, 'a')).toEqual([]);
-    expect(actorsFor(item, 'y')).toEqual([]);
-  });
-  it('persiste e aparece no HTML exportado', () => {
+  it('são independentes, e associações já gravadas continuam nos dados', () => {
     const before = initial(),
       next = clone(before);
     next.actors.push({ id: 'a', name: 'Cliente' }, { id: 'b', name: 'Banker' });
     next.channels.push({ id: 'x', name: 'Aplicativo' });
-    const target = defaultCase(banking(next)).steps[0];
-    setActors(target, ['a', 'b']);
-    setActorChannels(target, 'a', ['x']);
-    const html = htmlExport(save(before, next), matrix);
-    expect(html).toContain('Cliente (canal: Aplicativo)');
-    expect(html).toContain('Banker (canal a definir)');
+    Object.assign(defaultCase(banking(next)).steps[0], {
+      actorIds: ['a', 'b'],
+      channelIds: ['x'],
+      actorChannels: [{ actorId: 'a', channelIds: ['x'] }],
+    });
+    const saved = save(before, next);
+    expect(defaultCase(banking(saved)).steps[0].actorChannels).toHaveLength(1);
+    const html = htmlExport(saved, matrix);
+    expect(html).toContain('<td>Cliente, Banker</td><td>Aplicativo</td>');
+    expect(html).not.toContain('(canal');
   });
 });
 
@@ -154,6 +116,18 @@ describe('Suporte transversal', () => {
     expect(defaultCase(banking(saved)).steps[0].actorIds).toEqual([]);
     expect(coverage(banking(saved), saved).done).toBe(done);
     expect(htmlExport(saved, matrix)).toContain('Central telefônica · Segunda a sexta');
+  });
+  it('já preenchido começa ligado, e desligar esconde sem apagar', () => {
+    const state = initial();
+    const board = banking(state);
+    expect(supportOn(board)).toBe(false);
+    board.contextSupport = { note: 'Chat no aplicativo' };
+    expect(supportOn(board)).toBe(true);
+    board.contextSupport.enabled = false;
+    const saved = validateWorkspace(state);
+    expect(supportOn(banking(saved))).toBe(false);
+    expect(banking(saved).contextSupport.note).toBe('Chat no aplicativo');
+    expect(htmlExport(saved, matrix)).not.toContain('Suporte ao cliente:');
   });
 });
 

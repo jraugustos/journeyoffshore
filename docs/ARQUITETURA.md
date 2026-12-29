@@ -77,11 +77,10 @@ Os campos abaixo ficam no JSONB existente e não exigem migração SQL.
 | Campo | Conteúdo |
 | --- | --- |
 | `profiles[]` | Cadastro de perfis. Os quatro perfis anteriores usam o próprio nome como ID, o que mantém as seleções já gravadas. |
-| `step.actorChannels[]` | Canais usados por cada ator (`actorId`, `channelIds`). `actorIds` e `channelIds` continuam sendo as listas da etapa. |
-| `board.contextSupport` | Suporte ao cliente no contexto/produto: canais, áreas operacionais e orientação. |
+| `step.actorChannels[]` | Associações antigas entre ator e canal. Ficam guardadas, sem uso na interface. |
+| `step.support` | Textos antigos da linha Atendimento. Ficam guardados e aparecem para consulta nas definições de suporte do contexto. |
+| `board.contextSupport` | Suporte ao cliente no contexto/produto: canais, áreas operacionais, orientação e `enabled` (ligado ou desligado). Desligar não apaga o conteúdo. |
 | `featureReleaseArchive[]` | Marco que estava na funcionalidade, com justificativa e situação da revisão. |
-
-Com um único ator, os canais da etapa são atribuídos a ele na leitura. Com vários atores e sem associação gravada, o canal aparece como “A definir”.
 
 `step.release` é a única origem do marco. A funcionalidade mostra os marcos das etapas vinculadas. Funcionalidades classificadas em um contexto, mas sem etapa, aparecem na Timeline Aprofundada fora dos marcos, com o motivo. A Timeline Planejada continua sendo a referência original.
 
