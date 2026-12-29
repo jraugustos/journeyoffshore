@@ -422,17 +422,94 @@ body {
   min-width: 23px;
   padding: 3px;
 }
-.oj-step-flags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 10px 0 7px;
+.oj-step .bp-step-count {
+  gap: 7px;
 }
-.oj-step .v17-purpose-tag {
-  font-size: 10px !important;
-  color: #67676f !important;
-  font-weight: 400 !important;
-  padding: 4px 6px !important;
+.oj-step .oj-step-order {
+  margin-left: auto;
+}
+/* Each fact of the step has its own shape: the release is the only colored tag, the status has a
+   dot, and objective and profiles have an icon. What is still to be filled in is lighter. */
+.oj-step-release {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #707079;
+  font-size: 11px;
+  text-align: left;
+}
+.oj-step-facts {
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.oj-step-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  max-width: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: #34343a;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.oj-step-fact > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #6b6b74;
+}
+.oj-step-fact > i {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin: 3px 2px 0;
+  border: 2px solid #85858d;
+  border-radius: 50%;
+}
+.oj-step-fact.is-positive > i {
+  border-color: #37845c;
+  background: #37845c;
+}
+.oj-step-fact.is-positive {
+  color: #22683b;
+}
+.oj-step-fact.is-muted {
+  color: #707079;
+}
+.oj-step-fact.is-muted > i {
+  height: 2px;
+  margin-top: 7px;
+  border-width: 1px;
+  border-radius: 1px;
+}
+.oj-step-fact.is-empty {
+  color: #707079;
+  font-weight: 400;
+}
+.oj-step-fact.is-empty > svg {
+  color: #a3a3ab;
+}
+.oj-step-fact:hover,
+.oj-step-release:hover {
+  color: #a34806;
+}
+.oj-step-fact:hover > span,
+.oj-step-release:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.oj-step-fact:focus-visible,
+.oj-step-release:focus-visible {
+  outline: 2px solid #b65309;
+  outline-offset: 2px;
 }
 .oj-lane {
   gap: 7px !important;
@@ -1860,8 +1937,7 @@ body {
 .oj-field-popover :focus-visible,
 .oj-picker-trigger:focus-visible,
 .oj-context-owners:focus-visible,
-.oj-edit-value:focus-visible,
-.oj-inline-flag:focus-visible {
+.oj-edit-value:focus-visible {
   outline: 2px solid #b65309;
   outline-offset: 2px;
 }
@@ -1872,13 +1948,6 @@ body {
 }
 .oj-context-owners .v15-owner {
   font-size: inherit;
-}
-.oj-inline-flag {
-  display: inline-flex;
-  background: transparent;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
 }
 .oj-edit-value {
   display: flex;
@@ -2555,20 +2624,6 @@ body {
   left: calc(100% - 1px);
 }
 /* Profiles served by a step. */
-.oj-step-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.oj-step .oj-profile-tag {
-  white-space: normal !important;
-  text-align: left;
-}
-.oj-step .oj-profile-tag.is-marked {
-  border: 1px solid #d5d8de;
-  background: #eef0f3;
-  color: #3d434d !important;
-}
 .oj-profile-uses {
   display: grid;
   gap: 14px;

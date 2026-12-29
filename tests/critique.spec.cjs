@@ -273,6 +273,29 @@ if (!base || !password) throw Error('Use uma instância isolada.');
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
 
+    await check('Card da etapa separa marco, status, objetivo e perfis', async () => {
+      await front('Onboarding');
+      const button = (name) => page.getByRole('button', { name, exact: true });
+      const objective = button('Objetivo de KYC: a definir');
+      assert.equal(await objective.innerText(), 'Definir objetivo');
+      await openField(objective);
+      await popup.getByLabel('Objetivo do processo').selectOption('Contratar');
+      await page.keyboard.press('Escape');
+      await saved();
+      assert.equal(await button('Objetivo de KYC: Contratar').innerText(), 'Contratar');
+      assert.equal(await button('Alterar marco de KYC').innerText(), 'Definir marco');
+      await openField(button('Alterar marco de KYC'));
+      await popup.getByLabel('Marco desta etapa').selectOption('Day-1');
+      await page.keyboard.press('Escape');
+      await saved();
+      assert.equal(await button('Alterar marco de KYC').innerText(), 'Day-1');
+      await openField(button('Alterar status de KYC'));
+      await popup.getByLabel('Status').selectOption('Priorizado');
+      await page.keyboard.press('Escape');
+      await saved();
+      assert.equal(await button('Alterar status de KYC').innerText(), 'Priorizado');
+    });
+
     await check('Perfil cadastrado é validado e fica disponível no caso de uso', async () => {
       await registry('Perfis');
       await nav('Adicionar');
