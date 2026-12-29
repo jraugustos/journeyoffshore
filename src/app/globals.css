@@ -564,6 +564,45 @@ body {
   font-size: 11px;
   color: #777;
 }
+.board-head > .board-summary {
+  align-self: flex-end;
+  justify-content: center;
+}
+/* Every item in the front header shares one height, so the row reads as a single line. */
+.board-meta > .oj-status,
+.board-meta > .oj-context-owners,
+.board-meta > .btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  align-self: auto;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1;
+}
+.board-meta > .oj-context-owners {
+  max-width: 100%;
+  white-space: nowrap;
+}
+.board-meta .v15-owner-group {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.oj-context-responsibilities .oj-simple-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+}
+.oj-meta-label {
+  color: #777;
+}
 .oj-large-progress {
   font-size: 42px;
   font-weight: 300;
