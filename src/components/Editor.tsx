@@ -5,7 +5,6 @@ import {
   type RecordData,
   type WorkspaceData,
   STATUSES,
-  PROFILES,
   RELEASES,
   OBJECTIVES,
   REGISTRY_LABELS,
@@ -46,6 +45,7 @@ export function editorRecord(state: WorkspaceData, target: EditorTarget): Record
   if (!board) return;
   if (target.type === 'front') return board;
   if (target.type === 'scope') return board.scope;
+  if (target.type === 'support') return board.contextSupport || {};
   const item = board.cases.find((row: RecordData) => row.uid === target.caseId);
   if (target.type === 'case') return item;
   if (target.type === 'step') return item?.steps.find((step: RecordData) => step.uid === target.id);
@@ -56,6 +56,21 @@ export { default as SelectRecords } from './RecordPicker';
 import SelectRecords from './RecordPicker';
 import { moveFront } from '@/lib/blueprintStructure';
 import { createFeature, editableFeatures } from '@/lib/features';
+import { channelsFor, setActorChannels, setActors, setChannels } from '@/lib/actorChannels';
+import { featureLinks, featureVisibility } from '@/lib/releases';
+import { profileKey, selectableProfiles } from '@/lib/profiles';
+import { Phase } from './Visuals';
+
+/** The record to change, creating the optional containers that older data does not have. */
+function editableRecord(draft: WorkspaceData, target: EditorTarget): RecordData {
+  if (target.type === 'feature') {
+    draft.featureRouting ??= {};
+    return (draft.featureRouting[target.id!] ??= {});
+  }
+  if (target.type === 'support')
+    return (draft.boards.find((item) => item.id === target.boardId)!.contextSupport ??= {});
+  return editorRecord(draft, target)!;
+}
 const DEFINITIONS: Record<
   string,
   { title: string; fields: [string, string, string?, string[]?][] }
@@ -171,6 +186,34 @@ const DEFINITIONS: Record<
   },
 };
 
+// Step texts written before the cross-step support existed are shown, never converted.
+function StepSupportNotes({ board }: { board?: RecordData }) {
+  const notes = (board?.cases || []).flatMap((item: RecordData) =>
+    item.steps
+      .filter((step: RecordData) => step.support?.trim())
+      .map((step: RecordData) => ({ key: step.uid, label: item.title + ' · ' + step.name, step })),
+  );
+  if (!notes.length) return null;
+  return (
+    <section className="oj-support-notes full">
+      <strong>
+        {notes.length === 1
+          ? '1 registro de atendimento nas etapas'
+          : notes.length + ' registros de atendimento nas etapas'}
+      </strong>
+      <p className="oj-help">Continuam nas etapas. Revise se algum descreve o suporte geral.</p>
+      <dl className="oj-source">
+        {notes.map((note: RecordData) => (
+          <div key={note.key}>
+            <dt>{note.label}</dt>
+            <dd>{note.step.support}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function Editor({
   state,
   target,
@@ -181,7 +224,9 @@ export default function Editor({
   status,
   error,
   onDelete,
+  open,
 }: {
+  open: (target: EditorTarget) => void;
   onDelete: (target: EditorTarget) => void;
   state: WorkspaceData;
   target: EditorTarget;
@@ -197,6 +242,7 @@ export default function Editor({
   const board = state.boards.find((item) => item.id === target.boardId);
   const caseData = board?.cases.find((item: RecordData) => item.uid === target.caseId);
   const [localError, setLocalError] = useState('');
+  const [newProfile, setNewProfile] = useState('');
   useEffect(() => {
     const element = dialog.current;
     if (!target.anchor) element?.showModal();
@@ -214,16 +260,14 @@ export default function Editor({
   if (!record) return null;
   function update(key: string, value: any, immediate = false) {
     change((draft) => {
-      if (target.type === 'feature') {
-        draft.featureRouting ??= {};
-        draft.featureRouting[target.id!] ??= {};
-      }
-      const destination = editorRecord(draft, target)!;
+      const destination = editableRecord(draft, target);
       if (target.type === 'front' && key === 'macroId') {
         moveFront(draft, destination.id, value);
         return;
       }
-      destination[key] = value;
+      if (target.type === 'step' && key === 'actorIds') setActors(destination, value);
+      else if (target.type === 'step' && key === 'channelIds') setChannels(destination, value);
+      else destination[key] = value;
       if (target.type === 'macro' && key === 'name') destination.short = value;
       if (target.type === 'front' && key === 'name') destination.short = value;
     }, immediate);
@@ -293,19 +337,22 @@ export default function Editor({
       const id = uid();
       draft[kind] ??= [];
       draft[kind].push({ id, name, status: 'Ativo', description: '', ...VISUAL_DEFAULTS[kind] });
-      const destination = editorRecord(draft, target)!;
-      if (key === 'operationLinks')
+      const destination = editableRecord(draft, target);
+      const linked = [...(destination[key] || []), id];
+      if (target.type === 'step' && key === 'actorIds') setActors(destination, linked);
+      else if (target.type === 'step' && key === 'channelIds') setChannels(destination, linked);
+      else if (key === 'operationLinks')
         destination.operationLinks = [
           ...(destination.operationLinks || []),
           { areaId: id, role: '' },
         ];
-      else destination[key] = [...(destination[key] || []), id];
+      else destination[key] = linked;
     }, true);
   }
   const picker = (kind: string, key: string, label = REGISTRY_LABELS[kind]) => (
     <SelectRecords
       key={kind}
-      inline={!!target.anchor}
+      inline={!!target.anchor && target.type !== 'support'}
       kind={kind}
       label={label}
       records={state[kind] || []}
@@ -314,6 +361,44 @@ export default function Editor({
       onCreate={(name) => createLinked(kind, key, name)}
     />
   );
+  const actorChannelPickers = () =>
+    (record.actorIds || []).map((actorId: string) => {
+      const name =
+        state.actors.find((item: RecordData) => item.id === actorId)?.name || 'Vínculo a revisar';
+      const channels = channelsFor(record, actorId);
+      return (
+        <div className="oj-actor-channel-field" key={actorId}>
+          <SelectRecords
+            kind="channels"
+            label={'Canais usados por ' + name}
+            records={state.channels}
+            selected={channels || []}
+            onChange={(ids) =>
+              change((draft) => setActorChannels(editorRecord(draft, target)!, actorId, ids), true)
+            }
+            onCreate={(channel) =>
+              change((draft) => {
+                const id = uid();
+                draft.channels.push({
+                  id,
+                  name: channel,
+                  status: 'Ativo',
+                  description: '',
+                  ...VISUAL_DEFAULTS.channels,
+                });
+                const step = editorRecord(draft, target)!;
+                setActorChannels(step, actorId, [...(channelsFor(step, actorId) || []), id]);
+              }, true)
+            }
+          />
+          {!channels?.length && record.channelIds?.length > 0 && (
+            <small className="oj-to-define">
+              Canal a definir. A etapa já tem canais; indique quais este ator usa.
+            </small>
+          )}
+        </div>
+      );
+    });
   let title = DEFINITIONS[target.type]?.title || 'Editar registro';
   let body: React.ReactNode;
   if (target.type === 'macro') {
@@ -392,6 +477,31 @@ export default function Editor({
           </label>
         )}
         {picker('people', 'ownerIds', 'Responsáveis pelo contexto / produto')}
+        {!target.section && (
+          <div className="oj-context">
+            <button
+              type="button"
+              className="btn tiny"
+              onClick={() => open({ type: 'support', boardId: record.id })}
+            >
+              Editar suporte ao cliente
+            </button>
+          </div>
+        )}
+      </>
+    );
+  } else if (target.type === 'support') {
+    title = 'Suporte · ' + board!.name;
+    body = (
+      <>
+        <p className="oj-help full">
+          Por onde o cliente consegue ajuda quando tem um problema ou uma dúvida. Vale para todas as
+          etapas deste contexto/produto e não substitui os atores que executam cada etapa.
+        </p>
+        {picker('channels', 'channelIds', 'Canais de ajuda')}
+        {picker('operations', 'operationIds', 'Quem presta o suporte')}
+        {field('note', 'Como pedir ajuda', 'textarea')}
+        <StepSupportNotes board={board} />
       </>
     );
   } else if (target.type === 'case') {
@@ -404,24 +514,52 @@ export default function Editor({
         {!record.isDefault ? (
           <fieldset className="oj-picker">
             <legend>Perfis aplicáveis</legend>
-            {PROFILES.map((profile) => (
-              <label className="oj-check" key={profile}>
+            {selectableProfiles(state, record.profiles).map((profile) => (
+              <label className="oj-check" key={profile.id}>
                 <input
                   type="checkbox"
-                  checked={record.profiles.includes(profile)}
+                  checked={record.profiles.includes(profile.id)}
                   onChange={(event) =>
                     update(
                       'profiles',
                       event.target.checked
-                        ? [...record.profiles, profile]
-                        : record.profiles.filter((item: string) => item !== profile),
+                        ? [...record.profiles, profile.id]
+                        : record.profiles.filter((item: string) => item !== profile.id),
                       true,
                     )
                   }
                 />
-                {profile}
+                {profile.name}
+                {profile.status === 'Inativo' && ' (inativo)'}
               </label>
             ))}
+            <label className="oj-field">
+              <span>Cadastrar novo perfil</span>
+              <input
+                value={newProfile}
+                placeholder="Digite o nome e pressione Enter"
+                onChange={(event) => {
+                  setNewProfile(event.target.value);
+                  setLocalError('');
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return;
+                  event.preventDefault();
+                  const name = newProfile.trim();
+                  if (!name) return;
+                  if (
+                    state.profiles.some(
+                      (item: RecordData) => profileKey(item.name) === profileKey(name),
+                    )
+                  ) {
+                    setLocalError('Já existe um perfil com este nome.');
+                    return;
+                  }
+                  createLinked('profiles', 'profiles', name);
+                  setNewProfile('');
+                }}
+              />
+            </label>
           </fieldset>
         ) : (
           <p className="oj-context">O caso padrão é a referência comum da frente.</p>
@@ -591,12 +729,18 @@ export default function Editor({
         {show('name') && field('name', 'Etapa do processo')}
         {show('status') && field('status', 'Status', 'select', STATUSES)}
         {show('release') && field('release', 'Marco desta etapa', 'select', RELEASES)}
+        {show('release') && record.featureIds?.length > 0 && (
+          <p className="oj-help full">
+            As funcionalidades vinculadas ({record.featureIds.length}) seguem este marco.
+          </p>
+        )}
         {show('objective') && field('objective', 'Objetivo do processo', 'select', OBJECTIVES)}
         {show('actor', 'channel') && (
           <details className="oj-editor-section" open>
             <summary>Ator e canal</summary>
             {show('actor') && picker('actors', 'actorIds', 'Atores')}
             {show('channel') && picker('channels', 'channelIds', 'Canais')}
+            {actorChannelPickers()}
           </details>
         )}
         {show('operation') && (
@@ -715,13 +859,18 @@ export default function Editor({
         {show('data') && (
           <details className="oj-editor-section" open>
             <summary>Dados necessários</summary>
+            <p className="oj-help">
+              Informe fontes ou conjuntos de dados em nível macro, como “Cadastro do cliente” ou
+              “Histórico de transações”. Não liste atributos individuais, como Nome e CPF.
+            </p>
             {(record.dataRequirements || []).map((data: RecordData) => (
               <div className="oj-data-row" key={data.uid}>
                 <label className="oj-field">
-                  <span>Nome do dado</span>
+                  <span>Fonte ou conjunto de dados</span>
                   <input
                     value={data.name}
-                    aria-label="Nome do dado"
+                    aria-label="Fonte ou conjunto de dados"
+                    placeholder="Ex.: Cadastro do cliente"
                     onChange={(event) =>
                       update(
                         'dataRequirements',
@@ -755,10 +904,10 @@ export default function Editor({
                   </select>
                 </label>
                 <label className="oj-field">
-                  <span>Fonte</span>
+                  <span>Sistema ou capacidade de origem</span>
                   <select
                     value={data.providerId}
-                    aria-label="Fonte do dado"
+                    aria-label="Sistema ou capacidade de origem"
                     disabled={!data.providerKind}
                     onChange={(event) =>
                       update(
@@ -850,14 +999,14 @@ export default function Editor({
                   'dataRequirements',
                   [
                     ...(record.dataRequirements || []),
-                    { uid: uid(), name: 'Novo dado', providerKind: '', providerId: '', note: '' },
+                    { uid: uid(), name: '', providerKind: '', providerId: '', note: '' },
                   ],
                   true,
                 )
               }
             >
               <Plus size={15} />
-              Adicionar dado
+              Adicionar fonte de dados
             </button>
             <label className="oj-check">
               <input
@@ -871,7 +1020,15 @@ export default function Editor({
             </label>
           </details>
         )}
-        {show('support') && field('support', 'Atendimento', 'textarea')}
+        {show('support') && (
+          <>
+            {field('support', 'Atendimento nesta etapa', 'textarea')}
+            <p className="oj-help full">
+              Use só para o que é específico desta etapa. O suporte que vale para todo o
+              contexto/produto fica na área cinza do blueprint.
+            </p>
+          </>
+        )}
         {show('features') && (
           <details className="oj-editor-section" open={!!target.section}>
             <summary>Funcionalidades vinculadas</summary>
@@ -943,6 +1100,7 @@ export default function Editor({
         )}
       </label>
     );
+    const links = featureLinks(state).get(feature.id) || [];
     const routedBoard = state.boards.find((item) => item.id === record.boardId);
     body = (
       <>
@@ -1005,33 +1163,31 @@ export default function Editor({
             ))}
           </select>
         </label>
-        <label className="oj-field">
-          <span>Marco revisto no workshop</span>
-          <select
-            name="release"
-            aria-label="Marco da funcionalidade"
-            value={Object.hasOwn(record, 'release') ? record.release : '__source'}
-            onChange={(event) => {
-              if (event.target.value === '__source')
-                change((draft) => {
-                  if (draft.featureRouting?.[target.id!])
-                    delete draft.featureRouting[target.id!].release;
-                }, true);
-              else update('release', event.target.value, true);
-            }}
-          >
-            <option value="__source">
-              Usar marco original ({feature.marco_produto || 'a definir'})
-            </option>
-            <option value="">Marco a definir</option>
-            {RELEASES.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
-        {field('releaseReason', 'Justificativa da revisão', 'textarea')}
+        <div className="oj-field full oj-derived-release">
+          <span>Marco pelas etapas vinculadas</span>
+          {links.map((link) => (
+            <button
+              type="button"
+              key={link.step.uid}
+              onClick={() =>
+                open({
+                  type: 'step',
+                  boardId: link.board.id,
+                  caseId: link.item.uid,
+                  id: link.step.uid,
+                })
+              }
+            >
+              <span>
+                {link.board.name} · {link.item.title} · {link.step.name}
+              </span>
+              <Phase value={link.step.release} />
+            </button>
+          ))}
+          <p className="oj-help" role="status">
+            {featureVisibility(state, feature.id, links).text} Para mudar o marco, edite a etapa.
+          </p>
+        </div>
         {routedBoard && (
           <SelectRecords
             label={'Etapas vinculadas em ' + routedBoard.name}
@@ -1068,36 +1224,38 @@ export default function Editor({
         {target.type === 'offers' && (
           <fieldset className="oj-picker">
             <legend>Elegibilidade por perfil</legend>
-            {PROFILES.map((profile) => (
-              <label className="oj-field" key={profile}>
-                <span>{profile}</span>
-                <select
-                  value={record.eligibility?.[profile] || 'A definir'}
-                  onChange={(event) =>
-                    update(
-                      'eligibility',
-                      { ...record.eligibility, [profile]: event.target.value },
-                      true,
-                    )
-                  }
-                >
-                  {['A definir', 'Elegível', 'Condicional', 'Não elegível'].map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-                <textarea
-                  aria-label={'Condições para ' + profile}
-                  value={record.eligibilityNotes?.[profile] || ''}
-                  placeholder="Condições ou diferenças para este perfil"
-                  onChange={(event) =>
-                    update('eligibilityNotes', {
-                      ...record.eligibilityNotes,
-                      [profile]: event.target.value,
-                    })
-                  }
-                />
-              </label>
-            ))}
+            {selectableProfiles(state, Object.keys(record.eligibility || {})).map(
+              ({ id: profile, name }) => (
+                <label className="oj-field" key={profile}>
+                  <span>{name}</span>
+                  <select
+                    value={record.eligibility?.[profile] || 'A definir'}
+                    onChange={(event) =>
+                      update(
+                        'eligibility',
+                        { ...record.eligibility, [profile]: event.target.value },
+                        true,
+                      )
+                    }
+                  >
+                    {['A definir', 'Elegível', 'Condicional', 'Não elegível'].map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+                  <textarea
+                    aria-label={'Condições para ' + name}
+                    value={record.eligibilityNotes?.[profile] || ''}
+                    placeholder="Condições ou diferenças para este perfil"
+                    onChange={(event) =>
+                      update('eligibilityNotes', {
+                        ...record.eligibilityNotes,
+                        [profile]: event.target.value,
+                      })
+                    }
+                  />
+                </label>
+              ),
+            )}
           </fieldset>
         )}
         {target.type === 'decisions' && (
@@ -1143,7 +1301,7 @@ export default function Editor({
       operation: 'Operação',
       capabilities: 'Capacidades',
       data: 'Dados necessários',
-      support: 'Atendimento',
+      support: target.type === 'support' ? 'Suporte ao cliente' : 'Atendimento nesta etapa',
       objective: 'Objetivo do processo',
       status: 'Status',
       release: 'Marco desta etapa',

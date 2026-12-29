@@ -37,6 +37,7 @@ Para Vercel, o repositório inclui a configuração do Next.js e o comando `npm 
 - [Implantação e configuração](docs/IMPLANTACAO.md)
 - [Arquitetura e modelo de persistência](docs/ARQUITETURA.md)
 - [PRD](PRD.md)
+- [Decisões de negócio pendentes](docs/DECISOES-PENDENTES.md)
 - [Estado da entrega](STATUS.md)
 - [Validação](VALIDACAO.md)
 
@@ -61,5 +62,7 @@ A suíte de navegador usa Playwright e uma instância isolada da aplicação. De
 A suíte adicional de fidelidade pode ser executada com `npm run test:fidelity`, usando as mesmas variáveis para uma instância isolada.
 
 `npm run test:structure` verifica inserção por posição, edição e movimentação de contextos, persistência, filtros, teclado, toque e exportação, também com `TEST_BASE_URL` e `TEST_PROJECT_PASSWORD` de uma base isolada.
+
+`npm run test:critique` verifica o guia, canais por ator, suporte, perfis, marcos da etapa, Legal D-1 e a migração dos marcos anteriores, com as mesmas variáveis.
 
 Os testes de navegador criam dados sintéticos e restauram a base inicial da instância testada. Execute-os somente contra uma base isolada. As capturas e o resultado são gravados na pasta temporária indicada pela suíte.

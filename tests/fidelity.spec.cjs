@@ -107,7 +107,7 @@ const check = async (name, action) => {
       await page
         .locator('.oj-simple-row')
         .filter({ hasText: 'Pessoa de referência' })
-        .getByRole('button', { name: 'Editar', exact: true })
+        .getByRole('button', { name: /^Editar / })
         .click();
       const dialog = page.getByRole('dialog');
       await dialog.locator('input[type=file]').setInputFiles({
@@ -140,7 +140,12 @@ const check = async (name, action) => {
       await close();
       await page.reload();
       await saved();
-      assert.ok(await page.locator('.oj-product img[alt="Foto de Pessoa de referência"]').count());
+      assert.ok(
+        await page
+          .locator('.oj-product .oj-context-select')
+          .filter({ hasText: 'Pessoa de referência' })
+          .count(),
+      );
       await nav('Cadastros e responsáveis');
       assert.equal(
         await page.getByRole('img', { name: 'Foto de Pessoa de referência', exact: true }).count(),
@@ -151,7 +156,7 @@ const check = async (name, action) => {
       await nav('Áreas operacionais');
       const row = page.locator('.oj-simple-row').filter({ hasText: 'Operação com bandeira' });
       assert.equal(await row.getByRole('img', { name: 'Brasil', exact: true }).count(), 1);
-      await row.getByRole('button', { name: 'Editar', exact: true }).click();
+      await row.getByRole('button', { name: /^Editar / }).click();
       await page.getByRole('dialog').locator('input[name=country][value=US]').check();
       await saved();
       await close();
@@ -170,7 +175,7 @@ const check = async (name, action) => {
         await page
           .locator('.oj-simple-row')
           .filter({ hasText: name })
-          .getByRole('button', { name: 'Editar', exact: true })
+          .getByRole('button', { name: /^Editar / })
           .click();
         await page
           .getByRole('dialog')
@@ -274,7 +279,7 @@ const check = async (name, action) => {
       await saved();
       await nav('Cadastros e responsáveis');
       const row = page.locator('.oj-simple-row').filter({ hasText: 'Pessoa de referência' });
-      await row.getByRole('button', { name: 'Editar', exact: true }).click();
+      await row.getByRole('button', { name: /^Editar / }).click();
       await page
         .getByRole('dialog')
         .getByRole('button', { name: 'Remover foto', exact: true })

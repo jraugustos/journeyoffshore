@@ -219,7 +219,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF15 | P1 | Registrar dados necessários com nome, fornecedor do tipo sistema ou capacidade e observação opcional. Origem desconhecida fica a definir. |
 | RF16 | P1 | Permitir marcar uma etapa sem dados adicionais. Essa opção não pode coexistir com uma lista de dados cadastrados. |
 | RF17 | P1 | Classificar o objetivo como Contratar, Consultar, Gerenciar, Resgatar, Transacionar ou Cancelar, ou deixá-lo pendente. |
-| RF18 | P1 | Vincular funcionalidades às etapas e permitir reclassificação, preservando os campos originais e a justificativa de alteração do marco quando informada. |
+| RF18 | P1 | Vincular funcionalidades às etapas e permitir reclassificação de macroprocesso e contexto, preservando os campos originais. O marco é definido na etapa; a funcionalidade mostra os marcos das etapas vinculadas. |
 | RF19 | P1 | Consultar a matriz por ID, nome, contexto, público e marco. O detalhe mantém natureza, cobertura, RFI, observações e fonte. |
 | RF20 | P1 | Definir oferta e recorte com problema, escopo incluído, exclusões e valor esperado. |
 | RF21 | P1 | Manter produtos e serviços com condições de elegibilidade por perfil. “A definir” é diferente de “Não elegível”. |
@@ -247,7 +247,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF43 | P1 | Permitir adicionar, substituir e remover a foto de uma pessoa. Aceitar JPG, PNG e WebP de até 5 MB, otimizar para 176 × 176 px e salvar automaticamente. Mostrar foto ou iniciais em cadastros, seletores e responsáveis vinculados. |
 | RF44 | P1 | Selecionar país no cadastro da operação, com bandeiras de Brasil, EUA e Portugal; refletir o país na lista, nos seletores e nas etapas. Preservar países personalizados de importações. |
 | RF45 | P1 | Escolher cor e ícone de atores, canais, operações, sistemas e capacidades; refletir a escolha em todas as tags vinculadas. Manter a biblioteca visual do HTML aprovado. |
-| RF46 | P1 | Manter a paleta do HTML para horizontes: Day-1 vermelho, Release A amarelo, B verde, C azul e D roxo. Aplicar no blueprint, catálogo e timeline, incluindo nomes legados equivalentes a Day-1. |
+| RF46 | P1 | Manter a paleta do HTML para horizontes: Day-1 vermelho, Release A amarelo, B verde, C azul e D roxo. Aplicar no blueprint, catálogo e timeline, incluindo nomes legados equivalentes a Day-1. A marca Legal D-1 permanece visível dentro de Day-1. |
 | RF47 | P1 | Exibir o Launch Timeline em grade horizontal com Today / Now, Day-1 e Releases A–D, preparação e lançamento. Permitir filtrar, expandir e recolher, consultar produtos por categoria e abrir funcionalidades e frentes relacionadas; manter rolagem horizontal no celular. |
 | RF48 | P1 | Remover o item “Configurar workshop” da navegação. Manter metadados já existentes nas exportações para preservar a continuidade. |
 
@@ -300,7 +300,7 @@ Os cinco blocos de validação são Blueprint, Oferta e recorte, AS-IS, CSD e de
 
 Os marcos são Day-1 e Releases A, B, C e D. A base também preserva valores de origem como Atual → Day-1 e Sem fase definida. A apresentação pode normalizar equivalentes conhecidos sem apagar o texto original da fonte.
 
-Uma funcionalidade pode ter marco original e marco revisto no workshop. Os dois devem continuar distinguíveis. Uma hipótese, proposta de classificação ou capacidade declarada só vira decisão final por ação explícita e com os campos exigidos.
+Uma funcionalidade pode ter marco original e os marcos das etapas em que participa. Eles devem continuar distinguíveis. O marco vigente é o da etapa. Uma hipótese, proposta de classificação ou capacidade declarada só vira decisão final por ação explícita e com os campos exigidos.
 
 ### Persistência e migração
 
@@ -319,7 +319,7 @@ Uma funcionalidade pode ter marco original e marco revisto no workshop. Os dois 
 | Macroprocesso | `id`, `name`, `short`, `status`, `ownerIds`, `boards` | Agrupa frentes e referencia pessoas |
 | Frente | `id`, `macroId`, `name`, `status`, `scope`, `ownerIds`, `blueprintProgress`, `progress` | Contém casos, ofertas, AS-IS, CSD, decisões e ações |
 | Caso | `uid`, `boardId`, `macroId`, `title`, `ref`, `isDefault`, `profiles`, `need`, `trigger`, `result`, `exception`, `steps` | Pertence a uma frente e contém etapas |
-| Etapa | `uid`, `name`, `objective`, `status`, `release`, `actorIds`, `channelIds`, `systemIds`, `operationLinks`, `capabilityIds`, `support`, `featureIds` | Referencia cadastros, funcionalidades e dados necessários |
+| Etapa | `uid`, `name`, `objective`, `status`, `release`, `actorIds`, `channelIds`, `actorChannels`, `systemIds`, `operationLinks`, `capabilityIds`, `support`, `featureIds` | Referencia cadastros, funcionalidades e dados necessários |
 | Dado necessário | `uid`, `name`, `providerKind`, `providerId`, `note` | Pertence à etapa e referencia sistema ou capacidade |
 | Cadastro | `id`, `name`, `description`, `status`, `color`, `icon` | Tipos: pessoas, atores, canais, operação, sistemas e capacidades |
 | Responsabilidade | `uid`, `capabilityId`, `context`, `personIds`, `role` | Liga capacidade e pessoas a uma frente ou macroprocesso |
@@ -567,3 +567,12 @@ Seletores devem ocupar um único campo fechado, abrir lista com busca e permitir
 ### Refinamento do shell e formulários — 31/10/2026
 
 Header: legenda “DeNovo Banco · Mapeamento”, controle de recolher/expandir ao lado de Workspace na sidebar; quando recolhida, ele é o primeiro ícone de navegação e exportação por ícone. Remover a ação de importar JSON da interface de uso diário, pois a retomada ocorre pelo banco; preservar exportações e a capacidade técnica de restauração. Cadastros usam ícones de edição com nomes acessíveis. Formulários priorizam nome/título em largura total, metadados curtos em pares e descrições/avisos em linhas completas. Cards de funcionalidades do blueprint e catálogo têm separação uniforme de 6 px.
+
+## Ajustes da crítica da plataforma — 29/12/2026
+
+1. As orientações do blueprint são um guia opcional em sete passos, com progresso, avançar, voltar e sair, disponível na visão geral e nas frentes.
+2. Cada ator da etapa mostra os próprios canais. Associações antigas ambíguas ficam como “A definir”.
+3. Dados registra a informação ou fonte em nível macro, não listas de atributos. Conteúdos detalhados existentes são preservados.
+4. O suporte ao cliente pertence ao contexto/produto e não substitui os atores da etapa.
+5. Perfis e Funcionalidades são administrados em Cadastros e responsáveis.
+6. Capacidade ou etapa, tipos de conta e os demais pontos sem definição estão em [Decisões pendentes](docs/DECISOES-PENDENTES.md).

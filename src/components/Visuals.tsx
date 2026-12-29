@@ -13,7 +13,11 @@ import {
 export function Phase({ value }: { value?: string }) {
   const label = canonicalPhase(value);
   return (
-    <span className="v10-phase oj-phase" style={phaseStyle(label)}>
+    <span
+      className="v10-phase oj-phase"
+      style={phaseStyle(label)}
+      title={value && value !== label ? 'Registrado como ' + value : undefined}
+    >
       <i aria-hidden="true" />
       {!label || label === 'Sem fase definida' ? 'Marco a definir' : label}
     </span>

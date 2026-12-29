@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { RecordData, WorkspaceData } from '@/lib/domain';
 import { RELEASES } from '@/lib/domain';
-import { featurePhase, phaseStyle } from '@/lib/presentation';
+import { phaseStyle } from '@/lib/presentation';
 import { Phase, PhaseLegend } from './Visuals';
 import DeepTimeline from './DeepTimeline';
 
@@ -102,7 +102,9 @@ function PlannedTimeline({
   editFeature,
   openFront,
   openCatalog,
+  openStudy,
 }: {
+  openStudy: () => void;
   launch: RecordData;
   matrix: RecordData;
   state: WorkspaceData;
@@ -173,6 +175,15 @@ function PlannedTimeline({
             Recolher tudo
           </button>
         </div>
+      </div>
+      <div className="oj-context oj-planned-note">
+        <span>
+          Esta visão reproduz o documento de referência e não muda com os cadastros. Funcionalidades
+          criadas no projeto e os marcos das etapas aparecem na Timeline Aprofundada.
+        </span>
+        <button className="btn tiny" onClick={openStudy}>
+          Ver Timeline Aprofundada
+        </button>
       </div>
       <section className="lt-timeline-card">
         <div
@@ -316,7 +327,7 @@ function PlannedTimeline({
                               {related
                                 .filter((f: RecordData) => f.publico === audience)
                                 .map((f: RecordData) => {
-                                  const phase = featurePhase(f);
+                                  const phase = f.marco_produto;
                                   return (
                                     <button
                                       className="lt-feature"
@@ -445,7 +456,7 @@ export default function LaunchTimeline(props: {
         </button>
       </div>
       {view === 'planned' ? (
-        <PlannedTimeline {...props} />
+        <PlannedTimeline {...props} openStudy={() => setView('study')} />
       ) : (
         <DeepTimeline {...props} matrix={props.studyMatrix} />
       )}

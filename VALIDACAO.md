@@ -135,3 +135,13 @@ Evidências: [resultados](tests/application-evidence/study/results.json), [timel
 ## Exclusão de funcionalidades — 02/11/2026
 
 Build e 29 testes de regras passaram, incluindo exclusão de item original, limpeza dos vínculos em casos padrão e alternativos, persistência pelo protocolo de alterações, manutenção da referência original, exportação e não reutilização de códigos excluídos. A suíte isolada de navegador foi estendida para cancelar a confirmação sem excluir, confirmar a exclusão, conferir vínculos e histórico e recarregar o catálogo.
+
+## Ajustes da crítica da plataforma — 29/12/2026
+
+TypeScript, build de produção e 47 testes de regras passaram, sendo 18 novos. Em Chromium no Linux, com um PostgreSQL temporário por suíte e dados sintéticos, passaram: crítica (11 cenários), aplicação (18), estrutura (8), estudo (5) e fidelidade (7).
+
+A suíte `test:critique` cobre: guia sem alteração ou perda de dados; canal por ator e vínculo ambíguo; Dados; suporte sem criar atores; perfil vazio ou duplicado; funcionalidade sem etapa e depois ligada a uma etapa em Release A; contexto com itens Legal D-1 e Day-1; migração com e sem conflito; catálogo em uma única tela; e celular em 390 × 844.
+
+As suítes de aplicação, estrutura e fidelidade já falhavam no código anterior a estes ajustes, por seletores desatualizados e pela rolagem suave que fecha o popup de campo. Somente os testes foram corrigidos nesses pontos.
+
+Não foram exercitados: dados de produção, Safari, Firefox e leitura completa por tecnologia assistiva.

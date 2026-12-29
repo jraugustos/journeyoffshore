@@ -1,11 +1,21 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Pencil, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import {
+  Pencil,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  LifeBuoy,
+  Plus,
+} from 'lucide-react';
 import { defaultCase, type RecordData, type WorkspaceData } from '@/lib/domain';
 import type { EditorTarget } from './Editor';
 import FieldPopover, { fieldAnchor, fieldPanelId, type FieldAnchor } from './FieldPopover';
 import RecordPicker from './RecordPicker';
-import { canonicalPhase, featurePhase } from '@/lib/presentation';
+import { stepPhase } from '@/lib/releases';
+import { caseAppliesTo } from '@/lib/profiles';
+import { actorsFor, channelsFor } from '@/lib/actorChannels';
 
 export { Phase } from './Visuals';
 import { Phase, People, RecordTag, OperationCard } from './Visuals';
@@ -41,14 +51,22 @@ export function RecordTags({
     </>
   );
 }
-const LANES = [
+export const LANES = [
   ['actor', 'Ator', 'Quem executa esta etapa?'],
   ['channel', 'Canal', 'Por onde o ator executa?'],
   ['operation', 'Operação', 'Qual operação responde e qual é seu papel?'],
   ['system', 'Sistema', 'Qual sistema executa o processo?'],
   ['capabilities', 'Capacidades', 'O que precisa existir ou ser ativado?'],
-  ['data', 'Dados', 'Dados necessários e suas fontes.'],
-  ['support', 'Atendimento', 'Como acontece o suporte?'],
+  [
+    'data',
+    'Dados',
+    'Quais fontes ou conjuntos de dados são necessários? Nível macro, sem listar atributos.',
+  ],
+  [
+    'support',
+    'Atendimento na etapa',
+    'Há algo específico desta etapa? O suporte geral fica no contexto / produto.',
+  ],
 ];
 
 function Lane({ lane, step, state }: { lane: string; step: RecordData; state: WorkspaceData }) {
@@ -56,13 +74,53 @@ function Lane({ lane, step, state }: { lane: string; step: RecordData; state: Wo
   if (step.placeholder) return empty;
   if (lane === 'actor')
     return step.actorIds?.length ? (
-      <RecordTags state={state} kind="actors" ids={step.actorIds} />
+      <>
+        {step.actorIds.map((id: string) => {
+          const channels = channelsFor(step, id);
+          return (
+            <span className="oj-actor-card" key={id}>
+              <RecordTags state={state} kind="actors" ids={[id]} />
+              <span className="oj-actor-channels">
+                <small>Canal</small>
+                {channels?.length ? (
+                  <RecordTags state={state} kind="channels" ids={channels} />
+                ) : (
+                  <small className="oj-to-define">A definir</small>
+                )}
+              </span>
+            </span>
+          );
+        })}
+      </>
     ) : (
       empty
     );
   if (lane === 'channel')
     return step.channelIds?.length ? (
-      <RecordTags state={state} kind="channels" ids={step.channelIds} />
+      <>
+        {step.channelIds.map((id: string) => {
+          const actors = actorsFor(step, id);
+          return (
+            <span className="oj-channel-use" key={id}>
+              <RecordTags state={state} kind="channels" ids={[id]} />
+              {step.actorIds?.length > 0 && (
+                <small className={actors.length ? '' : 'oj-to-define'}>
+                  {actors.length
+                    ? 'Usado por ' +
+                      actors
+                        .map(
+                          (actor) =>
+                            state.actors.find((item: RecordData) => item.id === actor)?.name ||
+                            'Vínculo a revisar',
+                        )
+                        .join(', ')
+                    : 'Ator a definir'}
+                </small>
+              )}
+            </span>
+          );
+        })}
+      </>
     ) : (
       empty
     );
@@ -140,6 +198,19 @@ function Lane({ lane, step, state }: { lane: string; step: RecordData; state: Wo
       empty
     );
   return step.support || empty;
+}
+
+function SupportSummary({ state, board }: { state: WorkspaceData; board: RecordData }) {
+  const support = board.contextSupport || {};
+  if (!support.channelIds?.length && !support.operationIds?.length && !support.note?.trim())
+    return <span className="oj-to-define">Por onde pedir ajuda? A definir</span>;
+  return (
+    <>
+      <RecordTags state={state} kind="channels" ids={support.channelIds} />
+      <RecordTags state={state} kind="operations" ids={support.operationIds} />
+      {support.note?.trim() && <span className="oj-support-note">{support.note}</span>}
+    </>
+  );
 }
 
 function InsertControl({
@@ -261,13 +332,11 @@ export default function Blueprint({
           const item =
             board.cases.find((row: RecordData) => row.uid === selectedCases[board.id]) ||
             defaultCase(board);
-          if (profileFilter !== 'all' && !item.profiles.includes(profileFilter)) return null;
+          if (profileFilter !== 'all' && !caseAppliesTo(item, profileFilter)) return null;
           const filtered = item.steps.filter(
             (step: RecordData) =>
               releaseFilter === 'all' ||
-              (releaseFilter === 'none'
-                ? !step.release
-                : canonicalPhase(step.release) === releaseFilter),
+              (releaseFilter === 'none' ? !stepPhase(step) : stepPhase(step) === releaseFilter),
           );
           if (releaseFilter !== 'all' && !filtered.length) return null;
           return {
@@ -441,6 +510,34 @@ export default function Blueprint({
               {front.board.ownerIds?.length > 2 ? ' +' + (front.board.ownerIds.length - 2) : ''}
             </span>
             <ChevronDown size={14} />
+          </button>
+          <button
+            type="button"
+            className="oj-context-support"
+            aria-label={'Suporte de ' + front.board.name}
+            aria-haspopup="dialog"
+            aria-expanded={
+              activeEditor?.type === 'support' && activeEditor.boardId === front.board.id
+            }
+            aria-controls={
+              activeEditor?.type === 'support' && activeEditor.boardId === front.board.id
+                ? fieldPanelId('support', front.board.id, 'support')
+                : undefined
+            }
+            title="Por onde o cliente consegue ajuda, em qualquer etapa"
+            onClick={(event) =>
+              edit({
+                type: 'support',
+                boardId: front.board.id,
+                section: 'support',
+                anchor: fieldAnchor(event.currentTarget),
+              })
+            }
+          >
+            <span className="oj-support-label">
+              <LifeBuoy size={13} aria-hidden="true" /> Suporte
+            </span>
+            <SupportSummary state={state} board={front.board} />
           </button>
           <RecordPicker
             label={'Caso de uso de ' + front.board.name}
@@ -655,12 +752,7 @@ export default function Blueprint({
                   >
                     <span className="oj-feature-heading">
                       <strong className="oj-feature-code">{id}</strong>
-                      <Phase
-                        value={featurePhase(
-                          matrix.items.find((item: RecordData) => item.id === id) || {},
-                          state.featureRouting?.[id],
-                        )}
-                      />
+                      <Phase value={step.release} />
                     </span>
                     <span className="oj-feature-description">
                       {matrix.items.find((item: RecordData) => item.id === id)?.funcionalidade}

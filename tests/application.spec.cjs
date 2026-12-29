@@ -55,6 +55,12 @@ const check = async (name, action) => {
     await target.getByLabel('Senha', { exact: true }).fill(secret);
     await target.getByRole('button', { name: 'Login' }).click();
   };
+  // A field popover closes when the page scrolls, so the target must be in place before the click.
+  const openField = async (target) => {
+    await target.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(150);
+    await target.click();
+  };
   try {
     await check('Páginas e dados são bloqueados sem senha', async () => {
       await page.goto(base);
@@ -199,12 +205,14 @@ const check = async (name, action) => {
       const dialog = page.locator('dialog.oj-dialog');
       await dialog.getByLabel('Etapa do processo').fill('Resolver solicitação');
       await dialog.getByLabel('Objetivo do processo').selectOption('Gerenciar');
-      await dialog.getByRole('combobox', { name: 'Sistemas', exact: true }).click();
+      await openField(dialog.getByRole('combobox', { name: 'Sistemas', exact: true }));
       await dialog.getByRole('checkbox', { name: 'Sistema de atendimento', exact: true }).check();
-      await dialog.getByRole('button', { name: 'Adicionar dado', exact: true }).click();
-      await dialog.getByLabel('Nome do dado', { exact: true }).fill('Protocolo de atendimento');
+      await dialog.getByRole('button', { name: 'Adicionar fonte de dados', exact: true }).click();
+      await dialog
+        .getByLabel('Fonte ou conjunto de dados', { exact: true })
+        .fill('Protocolo de atendimento');
       await dialog.getByLabel('Tipo de fornecedor').selectOption('systems');
-      await dialog.getByLabel('Fonte do dado').selectOption(systemId);
+      await dialog.getByLabel('Sistema ou capacidade de origem').selectOption(systemId);
       await saved();
       await close();
       await page.reload();
@@ -274,10 +282,9 @@ const check = async (name, action) => {
         .getByRole('dialog')
         .getByLabel('Papel ou responsabilidade')
         .fill('Validar as definições do processo');
-      await page
-        .getByRole('dialog')
-        .getByRole('combobox', { name: 'Responsáveis', exact: true })
-        .click();
+      await openField(
+        page.getByRole('dialog').getByRole('combobox', { name: 'Responsáveis', exact: true }),
+      );
       await page.locator('dialog.oj-dialog').getByRole('checkbox').first().check();
       await saved();
       await close();
@@ -295,10 +302,7 @@ const check = async (name, action) => {
           .getByRole('button', { name: /Onboarding/ })
           .click();
         await page.getByRole('button', { name: 'CSD e decisões', exact: true }).click();
-        const section = page
-          .locator('.oj-record-section')
-          .filter({ has: page.getByRole('heading', { name: 'Decisões', exact: true }) });
-        await section.getByRole('button', { name: 'Adicionar', exact: true }).click();
+        await page.getByRole('button', { name: '+ Registrar decisão', exact: true }).click();
         const dialog = page.locator('dialog.oj-dialog');
         await dialog.getByLabel('Título', { exact: true }).fill('Decisão de teste');
         await dialog.getByLabel('Situação da decisão').selectOption('Decisão final');
@@ -438,6 +442,9 @@ const check = async (name, action) => {
       JSON.stringify({ results, errors }, null, 2),
     );
     console.log(`${results.length} cenários passaram. Evidências: ${output}`);
+  } catch (error) {
+    await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
+    throw error;
   } finally {
     if (second) await second.close();
     await browser.close();

@@ -4,7 +4,6 @@ import {
   LayoutGrid,
   ChartNoAxesCombined,
   ArrowUpRight,
-  List,
   Users,
   Plus,
   Pencil,
@@ -31,8 +30,11 @@ import { insertMacro, insertFront, insertStep } from '@/lib/blueprintStructure';
 import { workspaceMatrix, createFeature, removeFeature } from '@/lib/features';
 import AccessForm from './AccessForm';
 import LaunchTimeline from './LaunchTimeline';
-import { Avatar, People, Country, RecordTag, PhaseLegend } from './Visuals';
-import { VISUAL_DEFAULTS, featurePhase, canonicalPhase } from '@/lib/presentation';
+import { Avatar, People, Country, RecordTag } from './Visuals';
+import { VISUAL_DEFAULTS } from '@/lib/presentation';
+import { caseProfileNames, selectableProfiles, uniqueProfileName } from '@/lib/profiles';
+import FeatureCatalog, { EMPTY_FILTERS } from './FeatureCatalog';
+import Guide, { GuideEntry } from './Guide';
 import {
   type WorkspaceData,
   type RecordData,
@@ -46,16 +48,14 @@ import {
   REGISTRIES,
   REGISTRY_LABELS,
   STATUSES,
-  PROFILES,
   RELEASES,
 } from '@/lib/domain';
 
-type Page = 'overview' | 'board' | 'tracker' | 'catalog' | 'launch' | 'registry';
+type Page = 'overview' | 'board' | 'tracker' | 'launch' | 'registry';
 const PAGE_LINKS = [
   { id: 'overview' as Page, label: 'Visão geral', icon: LayoutGrid },
   { id: 'tracker' as Page, label: 'Acompanhamento', icon: ChartNoAxesCombined },
   { id: 'launch' as Page, label: 'Launch Timeline', icon: ArrowUpRight },
-  { id: 'catalog' as Page, label: 'Funcionalidades', icon: List },
   { id: 'registry' as Page, label: 'Cadastros e responsáveis', icon: Users },
 ];
 const BLOCKS = [
@@ -88,7 +88,9 @@ export default function Workspace() {
     [releaseFilter, setReleaseFilter] = useState('all'),
     [statusFilter, setStatusFilter] = useState('all');
   const [cases, setCases] = useState<Record<string, string>>({}),
-    [query, setQuery] = useState(''),
+    [features, setFeatures] = useState(EMPTY_FILTERS),
+    [guide, setGuide] = useState(false),
+    [guideStep, setGuideStep] = useState(0),
     [registry, setRegistry] = useState('people'),
     [message, setMessage] = useState('');
   if (api.locked) return <AccessForm onSuccess={api.unlock} />;
@@ -120,7 +122,6 @@ export default function Workspace() {
   const mutate = api.change;
   const navigate = (next: Page) => {
     setPage(next);
-    setQuery('');
     window.scrollTo({ top: 0 });
   };
   const openFront = (id: string) => {
@@ -140,8 +141,7 @@ export default function Workspace() {
     mutate((draft) => {
       id = createFeature(draft, sourceMatrix).id;
     }, true);
-    revealStructure();
-    setQuery('');
+    setFeatures(EMPTY_FILTERS);
     setEditor({ type: 'feature', id });
   }
   function revealStructure() {
@@ -172,7 +172,9 @@ export default function Workspace() {
     const item = copyCase(defaultCase(board), board);
     item.title = 'Novo caso de uso';
     item.ref = '';
-    item.profiles = [PROFILES[0]];
+    item.profiles = selectableProfiles(data)
+      .slice(0, 1)
+      .map((profile) => profile.id);
     mutate((draft) => draft.boards.find((front) => front.id === board.id)!.cases.push(item), true);
     setCases((current) => ({ ...current, [board.id]: item.uid }));
     setEditor({ type: 'case', boardId: board.id, caseId: item.uid });
@@ -252,7 +254,7 @@ export default function Workspace() {
       (draft) =>
         draft[registry].push({
           id,
-          name: 'Novo cadastro',
+          name: registry === 'profiles' ? uniqueProfileName(draft) : 'Novo cadastro',
           description: '',
           status: 'Ativo',
           ...(VISUAL_DEFAULTS[registry] || {}),
@@ -302,6 +304,7 @@ export default function Workspace() {
     if (response.ok) window.location.assign('/login');
     else setMessage('Não foi possível encerrar o acesso. Tente novamente.');
   }
+  const guideEntry = <GuideEntry open={() => setGuide(true)} />;
   const toolbar = (
     <div className="bp-toolbar">
       <div className="bp-filters">
@@ -334,8 +337,11 @@ export default function Workspace() {
           Perfil
           <select value={profileFilter} onChange={(event) => setProfileFilter(event.target.value)}>
             <option value="all">Todos os perfis</option>
-            {PROFILES.map((item) => (
-              <option key={item}>{item}</option>
+            {data.profiles.map((item: RecordData) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+                {item.status === 'Inativo' ? ' (inativo)' : ''}
+              </option>
             ))}
           </select>
         </label>
@@ -440,11 +446,13 @@ export default function Workspace() {
             )}
             {type === 'offers' && (
               <div className="tags">
-                {PROFILES.map((profile) => (
-                  <span className="oj-status" key={profile}>
-                    {profile}: {item.eligibility?.[profile] || 'A definir'}
-                  </span>
-                ))}
+                {selectableProfiles(data, Object.keys(item.eligibility || {})).map(
+                  ({ id: profile, name }) => (
+                    <span className="oj-status" key={profile}>
+                      {name}: {item.eligibility?.[profile] || 'A definir'}
+                    </span>
+                  ),
+                )}
               </div>
             )}
           </div>
@@ -496,17 +504,8 @@ export default function Workspace() {
         </section>
         <div className="bp-section-title">
           <h2>Blueprint do Offshore</h2>
-          <button
-            className="btn"
-            onClick={() =>
-              setMessage(
-                'Use o + nas divisórias para inserir macroprocessos, contextos/produtos e etapas na posição desejada. O lápis do contexto permite editar nome, posição, macroprocesso e responsáveis. Clique em uma célula para preencher. Todas as alterações são salvas automaticamente.',
-              )
-            }
-          >
-            Como preencher
-          </button>
         </div>
+        {guideEntry}
         {toolbar}
         <div className="oj-quick-links">
           {data.macros.map((macro) => (
@@ -683,6 +682,7 @@ export default function Workspace() {
         )}
         {block === 'blueprint' ? (
           <>
+            {guideEntry}
             {toolbar}
             <div className="oj-section-heading">
               <div>
@@ -729,7 +729,7 @@ export default function Workspace() {
                   <div>
                     <strong>{item.title}</strong>
                     <small>
-                      {item.steps.length} etapas · {item.profiles.join(' / ')}
+                      {item.steps.length} etapas · {caseProfileNames(data, item).join(' / ')}
                     </small>
                   </div>
                   <button
@@ -845,7 +845,10 @@ export default function Workspace() {
             {recordList('offers', 'Produtos e serviços')}
             <section className="oj-record-section">
               <h2>Perfis e condições</h2>
-              {PROFILES.map((profile) => {
+              {selectableProfiles(
+                data,
+                (board.profiles || []).map((row: RecordData) => row.group),
+              ).map(({ id: profile, name }) => {
                 const item = board.profiles?.find((row: RecordData) => row.group === profile);
                 const updateProfile = (key: string, value: string) =>
                   mutate((draft) => {
@@ -860,7 +863,7 @@ export default function Workspace() {
                   });
                 return (
                   <details className="oj-launch-item" key={profile}>
-                    <summary>{profile}</summary>
+                    <summary>{name}</summary>
                     <div>
                       <label className="oj-field">
                         <span>O que esse grupo precisa</span>
@@ -1084,97 +1087,6 @@ export default function Workspace() {
         </div>
       </>
     );
-  } else if (page === 'catalog') {
-    const filtered = matrix.items.filter(
-      (item: RecordData) =>
-        (!query ||
-          [item.id, item.funcionalidade, item.rfi_ids]
-            .join(' ')
-            .toLocaleLowerCase()
-            .includes(query.toLocaleLowerCase())) &&
-        (macroFilter === 'all' || data.featureRouting?.[item.id]?.macroId === macroFilter) &&
-        (releaseFilter === 'all' ||
-          canonicalPhase(featurePhase(item, data.featureRouting?.[item.id])) === releaseFilter),
-    );
-    content = (
-      <>
-        <section className="bp-hero">
-          <h1>Funcionalidades</h1>
-        </section>
-        <div className="oj-section-heading">
-          <label className="oj-search">
-            Buscar por nome, ID ou RFI
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Ex.: F001 ou abertura"
-            />
-          </label>
-          <label className="oj-search">
-            Macroprocesso
-            <select value={macroFilter} onChange={(event) => setMacroFilter(event.target.value)}>
-              <option value="all">Todos</option>
-              {data.macros.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="oj-filter">
-            Horizonte
-            <select
-              aria-label="Horizonte das funcionalidades"
-              value={releaseFilter}
-              onChange={(event) => setReleaseFilter(event.target.value)}
-            >
-              <option value="all">Todos os horizontes</option>
-              {RELEASES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="btn dark" onClick={addFeature}>
-            <Plus size={15} /> Adicionar funcionalidade
-          </button>
-          <button className="btn" onClick={() => void exportData('csv', 'features')}>
-            <Download size={15} />
-            Exportar CSV
-          </button>
-        </div>
-        <p className="oj-context">
-          {filtered.length} de {matrix.items.length} funcionalidades. As referências originais
-          permanecem preservadas.
-        </p>
-        <PhaseLegend />
-        <div className="bp-catalog-list">
-          {filtered.map((item: RecordData) => (
-            <button
-              className="bp-catalog-row"
-              key={item.id}
-              onClick={() => setEditor({ type: 'feature', id: item.id })}
-            >
-              <span className="bp-fid">{item.id}</span>
-              <div className="bp-catalog-body">
-                <small>
-                  {data.boards.find((front) => front.id === data.featureRouting?.[item.id]?.boardId)
-                    ?.name || item.jornada}
-                </small>
-                <h3>{item.funcionalidade}</h3>
-                <p>
-                  {item.publico} · {item.status_vendor}
-                </p>
-                <Phase value={featurePhase(item, data.featureRouting?.[item.id])} />
-              </div>
-              <ArrowUpRight size={20} />
-            </button>
-          ))}
-        </div>
-      </>
-    );
   } else if (page === 'launch') {
     content = (
       <LaunchTimeline
@@ -1186,9 +1098,9 @@ export default function Workspace() {
         editFeature={(id) => setEditor({ type: 'feature', id })}
         openFront={openFront}
         openCatalog={(phase) => {
-          setReleaseFilter(phase);
-          setMacroFilter('all');
-          navigate('catalog');
+          setFeatures({ ...EMPTY_FILTERS, origin: phase });
+          setRegistry('features');
+          navigate('registry');
         }}
       />
     );
@@ -1199,21 +1111,38 @@ export default function Workspace() {
           <h1>Cadastros e responsáveis</h1>
         </section>
         <div className="oj-registry-tabs">
-          {[...REGISTRIES, 'processes', 'assignments'].map((kind) => (
+          {[...REGISTRIES, 'features', 'processes', 'assignments'].map((kind) => (
             <button
               className={'btn ' + (registry === kind ? 'dark' : '')}
               key={kind}
               onClick={() => setRegistry(kind)}
             >
-              {kind === 'processes'
-                ? 'Macroprocessos e frentes'
-                : kind === 'assignments'
-                  ? 'Responsabilidades'
-                  : REGISTRY_LABELS[kind]}
+              {kind === 'features'
+                ? 'Funcionalidades'
+                : kind === 'processes'
+                  ? 'Macroprocessos e frentes'
+                  : kind === 'assignments'
+                    ? 'Responsabilidades'
+                    : REGISTRY_LABELS[kind]}
             </button>
           ))}
         </div>
-        {registry === 'assignments' ? (
+        {registry === 'features' ? (
+          <FeatureCatalog
+            state={data}
+            matrix={matrix}
+            filters={features}
+            setFilters={setFeatures}
+            add={addFeature}
+            edit={setEditor}
+            exportCsv={() => void exportData('csv', 'features')}
+            resolve={(index) =>
+              mutate((draft) => {
+                draft.featureReleaseArchive[index].resolved = true;
+              }, true)
+            }
+          />
+        ) : registry === 'assignments' ? (
           <>
             <div className="oj-section-heading">
               <h2>Responsabilidades por capacidade</h2>
@@ -1590,8 +1519,10 @@ export default function Workspace() {
           />
         </FieldPopover>
       )}
+      {guide && <Guide step={guideStep} setStep={setGuideStep} close={() => setGuide(false)} />}
       {editor && (
         <Editor
+          open={setEditor}
           onDelete={(target) => {
             if (target.type === 'feature') {
               const feature = matrix.items.find((item: RecordData) => item.id === target.id);

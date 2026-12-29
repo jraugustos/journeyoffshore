@@ -56,7 +56,7 @@ Ao retornar à janela, a aplicação atualiza os dados quando não há alteraç�
 
 JSON completo preserva a sessão, os históricos e os arquivos internos de migração. Importar exige sessão liberada e revisão atual; erros ou concorrência não substituem parcialmente a base. Schemas 1, 2 e 3 têm migração com preservação do original. Schema 4 mantém os registros existentes, sem a antiga limpeza destrutiva.
 
-CSV oferece casos, CSD, decisões, ações, acompanhamento e funcionalidades. Campos com aparência de fórmula recebem proteção. HTML é uma cópia independente de consulta com os dados completos para download em JSON; a edição continua no aplicativo. Arquivos exportados são cópias independentes do controle de acesso do servidor.
+CSV oferece casos, CSD, decisões, ações, acompanhamento e funcionalidades. Campos com aparência de fórmula recebem proteção. HTML é uma cópia independente de consulta com os dados completos para download em JSON; a edição continua no aplicativo. O CSV de funcionalidades inclui o marco e as etapas vinculadas. Arquivos exportados são cópias independentes do controle de acesso do servidor.
 
 ## Evolução
 
@@ -69,3 +69,20 @@ A ação de importar JSON foi removida da interface conforme a revisão do heade
 `featureCatalog` é opcional nos metadados JSONB do workspace. Antes da primeira criação/edição, usa-se o catálogo de referência; na primeira alteração, uma cópia completa passa a ser persistida no banco e incluída no backup JSON. IDs estáveis preservam os vínculos de etapas. CSV e HTML usam o catálogo de trabalho. O catálogo original continua separado e sustenta a Timeline Planejada. Não há migração SQL para esta evolução. O controle de conflito do catálogo é conservador e considera a lista completa, evitando sobrescrever uma edição concorrente.
 
 A Timeline Aprofundada é calculada em leitura, sem segunda cópia de planejamento: macroprocessos e contextos na ordem da blueprint, uma linha por caso de uso, marcadores derivados de `steps.release`, incluindo o agrupamento A definir. Os vínculos funcionais vêm das mesmas etapas.
+
+## Vínculos e origem do marco
+
+Os campos abaixo ficam no JSONB existente e não exigem migração SQL.
+
+| Campo | Conteúdo |
+| --- | --- |
+| `profiles[]` | Cadastro de perfis. Os quatro perfis anteriores usam o próprio nome como ID, o que mantém as seleções já gravadas. |
+| `step.actorChannels[]` | Canais usados por cada ator (`actorId`, `channelIds`). `actorIds` e `channelIds` continuam sendo as listas da etapa. |
+| `board.contextSupport` | Suporte ao cliente no contexto/produto: canais, áreas operacionais e orientação. |
+| `featureReleaseArchive[]` | Marco que estava na funcionalidade, com justificativa e situação da revisão. |
+
+Com um único ator, os canais da etapa são atribuídos a ele na leitura. Com vários atores e sem associação gravada, o canal aparece como “A definir”.
+
+`step.release` é a única origem do marco. A funcionalidade mostra os marcos das etapas vinculadas. Funcionalidades classificadas em um contexto, mas sem etapa, aparecem na Timeline Aprofundada fora dos marcos, com o motivo. A Timeline Planejada continua sendo a referência original.
+
+A normalização de perfis e marcos (`src/lib/profiles.ts` e `src/lib/releases.ts`) ocorre na leitura e na importação. Ela pode ser repetida sem efeito adicional e é gravada na próxima alteração confirmada.
