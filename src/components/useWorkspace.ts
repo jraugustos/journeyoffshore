@@ -6,7 +6,7 @@ import { diffState, applyChanges } from '@/lib/changes';
 export type SaveStatus = 'loading' | 'saved' | 'pending' | 'saving' | 'error' | 'conflict';
 export function useWorkspace() {
   const [data, setData] = useState<WorkspaceData | null>(null);
-  const [refs, setRefs] = useState<{ matrix: RecordData; launch: RecordData } | null>(null);
+  const [refs, setRefs] = useState<{ matrix: RecordData } | null>(null);
   const [status, setStatus] = useState<SaveStatus>('loading');
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
@@ -32,7 +32,7 @@ export function useWorkspace() {
       baseline.current = clone(result.data);
       revision.current = result.revision;
       publish(result.data);
-      setRefs({ matrix: result.matrix, launch: result.launch });
+      setRefs({ matrix: result.matrix });
       paused.current = false;
       setStatus('saved');
       setError('');

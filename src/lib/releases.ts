@@ -34,12 +34,12 @@ export function featureVisibility(
   if (links.some((link) => link.phase))
     return {
       kind: 'scheduled',
-      text: 'Na Timeline Aprofundada, nos marcos das etapas vinculadas.',
+      text: 'Na Timeline, nos marcos das etapas vinculadas.',
     };
   if (links.length)
     return {
       kind: 'undated',
-      text: 'Na Timeline Aprofundada, em A definir: as etapas vinculadas ainda não têm marco.',
+      text: 'Na Timeline, em A definir: as etapas vinculadas ainda não têm marco.',
     };
   if (state.boards.some((board) => board.id === state.featureRouting?.[id]?.boardId))
     return {

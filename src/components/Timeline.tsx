@@ -55,7 +55,7 @@ function UnlinkedFeatures({
     </details>
   );
 }
-export default function DeepTimeline({
+export default function Timeline({
   state,
   matrix,
   editFeature,
@@ -90,9 +90,7 @@ export default function DeepTimeline({
   return (
     <div className="lt-page oj-launch-page oj-deep-timeline">
       <section className="lt-hero">
-        <h1>
-          Timeline <em>Aprofundada</em>
-        </h1>
+        <h1>Timeline</h1>
         <p>
           Casos de uso da blueprint, organizados por macroprocesso e contexto/produto. Os marcos
           refletem as etapas de cada caso e acompanham suas alterações.
@@ -104,7 +102,7 @@ export default function DeepTimeline({
           <label>
             Marco{' '}
             <select
-              aria-label="Marco da timeline aprofundada"
+              aria-label="Marco da timeline"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             >
@@ -142,7 +140,7 @@ export default function DeepTimeline({
           <div
             className="lt-scroll"
             role="region"
-            aria-label="Timeline aprofundada com rolagem horizontal"
+            aria-label="Timeline com rolagem horizontal"
             tabIndex={0}
           >
             <div className="lt-rail">

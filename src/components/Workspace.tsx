@@ -29,7 +29,7 @@ import { removeHierarchy } from '@/lib/hierarchy';
 import { insertMacro, insertFront, insertStep } from '@/lib/blueprintStructure';
 import { workspaceMatrix, createFeature, removeFeature } from '@/lib/features';
 import AccessForm from './AccessForm';
-import LaunchTimeline from './LaunchTimeline';
+import Timeline from './Timeline';
 import { Avatar, People, Country, RecordTag } from './Visuals';
 import { VISUAL_DEFAULTS } from '@/lib/presentation';
 import { caseProfileNames, selectableProfiles, uniqueProfileName } from '@/lib/profiles';
@@ -55,7 +55,7 @@ type Page = 'overview' | 'board' | 'tracker' | 'launch' | 'registry';
 const PAGE_LINKS = [
   { id: 'overview' as Page, label: 'Visão geral', icon: LayoutGrid },
   { id: 'tracker' as Page, label: 'Acompanhamento', icon: ChartNoAxesCombined },
-  { id: 'launch' as Page, label: 'Launch Timeline', icon: ArrowUpRight },
+  { id: 'launch' as Page, label: 'Timeline', icon: ArrowUpRight },
   { id: 'registry' as Page, label: 'Cadastros e responsáveis', icon: Users },
 ];
 const BLOCKS = [
@@ -111,7 +111,7 @@ export default function Workspace() {
       </main>
     );
   const data = api.data,
-    { matrix: sourceMatrix, launch } = api.references;
+    { matrix: sourceMatrix } = api.references;
   const matrix = workspaceMatrix(data, sourceMatrix);
   const board =
     data.boards.find((item) => item.id === frontId) ||
@@ -1089,19 +1089,12 @@ export default function Workspace() {
     );
   } else if (page === 'launch') {
     content = (
-      <LaunchTimeline
-        launch={launch}
-        matrix={sourceMatrix}
-        studyMatrix={matrix}
+      <Timeline
+        matrix={matrix}
         state={data}
         editStep={(boardId, caseId, id) => setEditor({ type: 'step', boardId, caseId, id })}
         editFeature={(id) => setEditor({ type: 'feature', id })}
         openFront={openFront}
-        openCatalog={(phase) => {
-          setFeatures({ ...EMPTY_FILTERS, origin: phase });
-          setRegistry('features');
-          navigate('registry');
-        }}
       />
     );
   } else if (page === 'registry') {
@@ -1533,7 +1526,7 @@ export default function Workspace() {
               ).length;
               if (
                 !confirm(
-                  `Excluir ${feature?.id} — ${feature?.funcionalidade}? A funcionalidade será removida do catálogo e de ${links} etapa(s) vinculada(s), em todos os casos de uso. O conteúdo será preservado no backup JSON; a referência histórica da Timeline Planejada permanece.`,
+                  `Excluir ${feature?.id} — ${feature?.funcionalidade}? A funcionalidade será removida do catálogo e de ${links} etapa(s) vinculada(s), em todos os casos de uso. O conteúdo será preservado no backup JSON.`,
                 )
               )
                 return;

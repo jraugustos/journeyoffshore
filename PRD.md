@@ -135,7 +135,7 @@ Na matriz, 79 itens têm natureza “RFI + proposta de UX” e 6 são “Hipóte
 | Macroetapas | Organizar os agrupamentos representados pelos cards pretos | Adicionar, editar nome, posição e status, vincular frentes e excluir com confirmação do impacto |
 | Frente | Trabalhar um recorte específico | Blueprint, oferta e recorte, AS-IS, CSD e decisões, plano de ação |
 | Acompanhamento | Ler avanço e responsabilidade | Cobertura, validações, casos específicos, dúvidas e ações |
-| Launch Timeline | Consultar a sequência de disponibilização | Day-1, Releases A a D, produtos, funcionalidades e dependências |
+| Timeline | Consultar a sequência dos casos de uso por marco | A definir, Day-1, Releases A a D, contextos/produtos, casos, etapas e funcionalidades |
 | Funcionalidades | Consultar a matriz e sua classificação | Busca, filtros, detalhes, RFI, cobertura e vínculo com a frente |
 | Cadastros e responsáveis | Manter vocabulário compartilhado | Pessoas, atores, canais, operação, sistemas, capacidades e vínculos |
 | Arquivos e exportações | Salvar e transportar o trabalho | JSON, HTML preenchido, CSV e impressão |
@@ -248,7 +248,7 @@ P0 indica preservação dos dados e fluxos indispensáveis. P1 indica capacidade
 | RF44 | P1 | Selecionar país no cadastro da operação, com bandeiras de Brasil, EUA e Portugal; refletir o país na lista, nos seletores e nas etapas. Preservar países personalizados de importações. |
 | RF45 | P1 | Escolher cor e ícone de atores, canais, operações, sistemas e capacidades; refletir a escolha em todas as tags vinculadas. Manter a biblioteca visual do HTML aprovado. |
 | RF46 | P1 | Manter a paleta do HTML para horizontes: Day-1 vermelho, Release A amarelo, B verde, C azul e D roxo. Aplicar no blueprint, catálogo e timeline, incluindo nomes legados equivalentes a Day-1. A marca Legal D-1 permanece visível dentro de Day-1. |
-| RF47 | P1 | Exibir o Launch Timeline em grade horizontal com Today / Now, Day-1 e Releases A–D, preparação e lançamento. Permitir filtrar, expandir e recolher, consultar produtos por categoria e abrir funcionalidades e frentes relacionadas; manter rolagem horizontal no celular. |
+| RF47 | P1 | Exibir a Timeline em grade horizontal com A definir, Day-1 e Releases A–D, uma linha por caso de uso da blueprint. Permitir filtrar, expandir e recolher e abrir etapas, funcionalidades e frentes relacionadas; manter rolagem horizontal no celular. |
 | RF48 | P1 | Remover o item “Configurar workshop” da navegação. Manter metadados já existentes nas exportações para preservar a continuidade. |
 
 ## Regras de negócio e integridade
