@@ -1,6 +1,15 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
-import { Pencil, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useEffect, useId, useState, type MouseEvent } from 'react';
+import {
+  Pencil,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Target,
+  Users,
+} from 'lucide-react';
 import { type RecordData, type WorkspaceData } from '@/lib/domain';
 import type { EditorTarget } from './Editor';
 import FieldPopover, { fieldAnchor, fieldPanelId, type FieldAnchor } from './FieldPopover';
@@ -33,6 +42,12 @@ export function Status({ value }: { value?: string }) {
     </span>
   );
 }
+const statusTone = (value?: string) =>
+  ['Priorizado', 'Validado', 'Concluída'].includes(value || '')
+    ? 'is-positive'
+    : value === 'Não priorizado' || value === 'Desativado'
+      ? 'is-muted'
+      : '';
 export function RecordTags({
   state,
   kind,
@@ -564,6 +579,15 @@ export default function Blueprint({
           profileFilter === 'all'
             ? profileUse.label
             : stepProfileUse(step, profileFilter) || 'Sem marcação';
+        const editStep = (section: string) => (event: MouseEvent<HTMLElement>) =>
+          edit({
+            type: 'step',
+            boardId: front.board.id,
+            caseId: front.item.uid,
+            id: step.uid,
+            section,
+            anchor: fieldAnchor(event.currentTarget),
+          });
         cells.push(
           <div
             className="bp-cell bp-step-head oj-step oj-structure-cell"
@@ -573,6 +597,17 @@ export default function Blueprint({
           >
             <div className="bp-step-count">
               <span>{String(step.placeholder ? 1 : stepIndex + 1).padStart(2, '0')}</span>
+              {!step.placeholder && (
+                <button
+                  type="button"
+                  className="oj-step-release"
+                  aria-label={'Alterar marco de ' + step.name}
+                  title="Marco de lançamento"
+                  onClick={editStep('release')}
+                >
+                  {step.release ? <Phase value={step.release} /> : 'Definir marco'}
+                </button>
+              )}
               {!step.placeholder && (
                 <span className="oj-step-order">
                   <button
@@ -610,79 +645,41 @@ export default function Blueprint({
               {step.name}
             </button>
             {!step.placeholder && (
-              <>
-                <div className="oj-step-flags">
-                  <button
-                    className="oj-inline-flag"
-                    aria-label={'Alterar status de ' + step.name}
-                    onClick={(event) =>
-                      edit({
-                        type: 'step',
-                        boardId: front.board.id,
-                        caseId: front.item.uid,
-                        id: step.uid,
-                        section: 'status',
-                        anchor: fieldAnchor(event.currentTarget),
-                      })
-                    }
-                  >
-                    <Status value={step.status} />
-                  </button>
-                  <button
-                    className="oj-inline-flag"
-                    aria-label={'Alterar marco de ' + step.name}
-                    onClick={(event) =>
-                      edit({
-                        type: 'step',
-                        boardId: front.board.id,
-                        caseId: front.item.uid,
-                        id: step.uid,
-                        section: 'release',
-                        anchor: fieldAnchor(event.currentTarget),
-                      })
-                    }
-                  >
-                    <Phase value={step.release} />
-                  </button>
-                </div>
-                <div className="oj-step-tags">
-                  <button
-                    className="v17-purpose-tag"
-                    onClick={(event) =>
-                      edit({
-                        type: 'step',
-                        boardId: front.board.id,
-                        caseId: front.item.uid,
-                        id: step.uid,
-                        section: 'objective',
-                        anchor: fieldAnchor(event.currentTarget),
-                      })
-                    }
-                  >
-                    {step.objective || '+ Objetivo'}
-                  </button>
-                  <button
-                    className={
-                      'v17-purpose-tag oj-profile-tag ' +
-                      (profileLabel && profileLabel !== 'Sem marcação' ? 'is-marked' : '')
-                    }
-                    aria-label={`Perfis de ${step.name}: ${profileLabel || 'sem marcação'}`}
-                    title={profileUse.detail}
-                    onClick={(event) =>
-                      edit({
-                        type: 'step',
-                        boardId: front.board.id,
-                        caseId: front.item.uid,
-                        id: step.uid,
-                        section: 'profiles',
-                        anchor: fieldAnchor(event.currentTarget),
-                      })
-                    }
-                  >
-                    {profileLabel || '+ Perfis'}
-                  </button>
-                </div>
-              </>
+              <div className="oj-step-facts">
+                <button
+                  type="button"
+                  className={'oj-step-fact is-status ' + statusTone(step.status)}
+                  aria-label={'Alterar status de ' + step.name}
+                  title="Status"
+                  onClick={editStep('status')}
+                >
+                  <i aria-hidden="true" />
+                  <span>{step.status || 'Em definição'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={'oj-step-fact ' + (step.objective ? '' : 'is-empty')}
+                  aria-label={`Objetivo de ${step.name}: ${step.objective || 'a definir'}`}
+                  title="Objetivo do processo"
+                  onClick={editStep('objective')}
+                >
+                  <Target size={13} aria-hidden="true" />
+                  <span>{step.objective || 'Definir objetivo'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={
+                    'oj-step-fact ' +
+                    (profileLabel && profileLabel !== 'Sem marcação' ? '' : 'is-empty')
+                  }
+                  aria-label={`Perfis de ${step.name}: ${profileLabel || 'sem marcação'}`}
+                  title={profileUse.detail || 'Perfis atendidos'}
+                  onClick={editStep('profiles')}
+                >
+                  <Users size={13} aria-hidden="true" />
+                  <span>{profileLabel || 'Definir perfis'}</span>
+                </button>
+              </div>
             )}
             {!step.placeholder && index === 0 && startsSection && (
               <InsertControl
